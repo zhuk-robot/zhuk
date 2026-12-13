@@ -185,12 +185,20 @@ body.lock .stage{z-index:60}   /* .stage изолирован (рисованн�
   .dock .row.scroll{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;
     margin:0 -8px;padding:4px 8px 8px;scroll-snap-type:x proximity}
   .dock .row.scroll::-webkit-scrollbar{display:none}
+  /* на странице все кнопки видны сразу (переносом); лентой — только на весь экран */
+  .dock .row.scroll{flex-wrap:wrap;overflow:visible;margin:0;padding:0;gap:8px}
+  .dock .row.scroll .btn{font-size:20px;padding:5px 11px;min-height:40px}
+  .viewbox.max .dock .row.scroll{flex-wrap:nowrap;overflow-x:auto;margin:0 -6px;padding:4px 6px 8px}
+  /* модель прилипает к верху экрана, пока листаешь кнопки под ней — лицо всегда видно */
+  .vwrap{position:sticky;top:54px;z-index:4;background:var(--paper);border-bottom:1.5px dashed rgba(31,30,28,.25)}
+  #view{height:42vh;min-height:270px}
+  .viewbox.max .vwrap{position:relative;top:0;border:0}
   .dock .row.scroll .btn{flex:0 0 auto;scroll-snap-align:start;min-height:42px}
   .dock .row.scroll .row{flex-wrap:nowrap}
   #views{margin-left:10px!important}
-  #view{height:56vh;min-height:320px}
   .ov-hint{display:block;left:0;right:0;bottom:6px;text-align:center;font:600 18px var(--hand);color:var(--soft)}
   .ov-bl{font-size:15px}
+  #motion{font-size:19px}
   .viewbox.max{padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
   .viewbox.max .dock .lbl{display:none}
   .viewbox.max .ov-hint{display:none}
@@ -246,9 +254,9 @@ body.lock .stage{z-index:60}   /* .stage изолирован (рисованн�
       <div class="ov ov-hint">палец вбок — крутить · два пальца — ближе · тап по детали</div>
     </div>
     <div class="dock">
-      <span class="lbl">Сделай:</span>
+      <span class="lbl">Сделай <small>(10)</small>:</span>
       <div class="row scroll"><button class="btn act" data-sk="box" data-a="look">Осмотреться</button><button class="btn act" data-sk="box" data-a="nod">Кивнуть</button><button class="btn act" data-sk="box" data-a="no">«Нет»</button><button class="btn act" data-sk="box" data-a="wave">Помахать</button><button class="btn act" data-sk="box" data-a="hug">Обнять</button><button class="btn act" data-sk="box" data-a="dance">Танец</button><button class="btn act" data-sk="box" data-a="scare">Испугаться</button><button class="btn act" data-sk="box" data-a="spin">Покрутиться</button><button class="btn act" data-sk="box" data-a="sleep">Уснуть</button><button class="btn act" data-sk="box" data-a="drive">Проехать</button></div>
-      <span class="lbl">Настроение:</span>
+      <span class="lbl">Настроение <small>(12)</small>:</span>
       <div class="row scroll" id="moods"><button class="btn sm on" data-sk="solid" data-e="joy">Радость</button><button class="btn sm" data-sk="box" data-e="laugh">Смех</button><button class="btn sm" data-sk="box" data-e="love">Любовь</button><button class="btn sm" data-sk="box" data-e="wink">Подмигнуть</button><button class="btn sm" data-sk="box" data-e="int">Интерес</button><button class="btn sm" data-sk="box" data-e="sur">Удивление</button><button class="btn sm" data-sk="box" data-e="shy">Смущение</button><button class="btn sm" data-sk="box" data-e="conf">Непонятно</button><button class="btn sm" data-sk="box" data-e="sad">Грусть</button><button class="btn sm" data-sk="box" data-e="ang">Злость</button><button class="btn sm" data-sk="box" data-e="scar">Страх</button><button class="btn sm" data-sk="box" data-e="slp">Сон</button></div>
       <span class="lbl">Смотреть:</span>
       <div class="row scroll"><span class="row" id="mode"><button class="btn sm on" data-sk="solid" data-m="design">Снаружи</button><button class="btn sm" data-sk="box" data-m="inner">Внутри</button></span><span class="row" id="views" style="margin-left:18px"><button class="btn sm on" data-sk="solid" data-v="auto">Кругом</button><button class="btn sm" data-sk="box" data-v="front">Спереди</button><button class="btn sm" data-sk="box" data-v="side">Сбоку</button><button class="btn sm" data-sk="box" data-v="back">Сзади</button></span></div>
@@ -305,16 +313,17 @@ body.lock .stage{z-index:60}   /* .stage изолирован (рисованн�
 <section id="cena">
   <h2 class="big write" data-sk="mark">Сколько стоит.</h2>
   <div class="price-wrap">
-    <div class="sheet reveal" data-sk="box" data-w="2"><div class="tw"><table class="tbl"><thead><tr><th>Что</th><th>Где</th><th>Цена</th></tr></thead><tbody id="price"></tbody></table></div></div>
+    <div class="sheet reveal" data-sk="box" data-w="2"><div class="tw"><table class="tbl"><thead><tr><th>Что</th><th>Где</th><th>Цена, грн</th></tr></thead><tbody id="price"></tbody></table></div></div>
     <div class="totals reveal" data-sk="box" data-w="2.6" data-fill="rgba(217,119,87,.30)" data-gap="11" id="ptotal"></div>
   </div>
-  <p class="hint reveal">Оценка по AliExpress, курс ≈ 42 грн за доллар. Корпус печатаем сами.</p>
+  <p class="hint reveal">Оценка по AliExpress, пересчитано по курсу ≈ 42 грн за доллар. Корпус печатаем сами.</p>
 </section>
 </main>
 
 <footer class="foot" data-sk="under" data-w="1.4">
   <span class="brand"><i class="mark" data-sk="orbmark"></i><span>Жук</span></span>
   <span>Infomatrix Ukraine 2027</span>
+  <span class="ver">версия 13.12.2026 · 12 настроений · 10 движений</span>
   <span class="made"><i class="spark" data-sk="spark" style="width:20px;height:20px"></i><span>нарисовано от руки</span></span>
 </footer>
 
@@ -731,9 +740,11 @@ cx.fillStyle='#b4552f';cx.font='700 30px Caveat, cursive';cx.fillText(Math.floor
 cx.fillStyle='#1f1e1c';cx.font='600 25px Caveat, cursive';cx.fillText('центр тяжести',gx+12,gy-8);
 cx.fillText('дальше — упадёт вперёд',10,30);})();
 // цена
-var pt=$('price'),sum=0;PRICE.forEach(function(r){sum+=r[2];var tr=document.createElement('tr');tr.innerHTML='<td>'+r[0]+'</td><td>'+r[1]+'</td><td class="m">$'+fmt(r[2])+'</td>';pt.appendChild(tr);});
-var g2=function(v){return Math.round(v*42/10)*10;},f2=function(v){return v.toLocaleString('ru-RU');};
-$('ptotal').innerHTML='<span class="stamp" data-sk="box" data-ink="#b4552f" data-w="2.2">оценка</span><div class="t"><span>Робот целиком</span><b>$'+Math.round(sum)+'</b><small>≈ '+f2(g2(sum))+' грн</small></div><div class="t"><span>С запасом 20%</span><b data-sk="circle" data-w="2.4" data-ink="#d97757">$'+Math.round(sum*1.2)+'</b><small>≈ '+f2(g2(sum*1.2))+' грн — столько и копить</small></div>';
+// цены в гривнах (курс RATE грн за доллар): строка — до 5 грн, итог — сумма строк
+var RATE=42,pt=$('price'),sum=0,usd=0,uah=function(v){return Math.max(5,Math.round(v*RATE/5)*5);},f2=function(v){return v.toLocaleString('ru-RU');};
+PRICE.forEach(function(r){var g=uah(r[2]);sum+=g;usd+=r[2];var tr=document.createElement('tr');tr.innerHTML='<td>'+r[0]+'</td><td>'+r[1]+'</td><td class="m">'+f2(g)+' грн</td>';pt.appendChild(tr);});
+var res=Math.round(sum*1.2/10)*10;
+$('ptotal').innerHTML='<span class="stamp" data-sk="box" data-ink="#b4552f" data-w="2.2">оценка</span><div class="t"><span>Робот целиком</span><b>'+f2(sum)+' грн</b><small>≈ $'+Math.round(usd)+'</small></div><div class="t"><span>С запасом 20%</span><b data-sk="circle" data-w="2.4" data-ink="#d97757">'+f2(res)+' грн</b><small>≈ $'+Math.round(usd*1.2)+' — столько и копить</small></div>';
 })();
 </script>
 
@@ -1058,10 +1069,11 @@ look.x+=(lookT.x-look.x)*Math.min(1,dt*12);look.y+=(lookT.y-look.y)*Math.min(1,d
 function setAct(a){[].forEach.call(document.querySelectorAll('.act'),function(b){b.classList.toggle('on',b.getAttribute('data-a')===a);});
 var m=$('motion');m.innerHTML=a?'<i class="spark" data-sk="spark"></i><span></span>':'';if(a){m.lastChild.textContent=ACT[a].txt;if(window.skDraw)window.skDraw(m.firstChild,true);}}
 [].forEach.call(document.querySelectorAll('.act'),function(b){b.onclick=function(){var a=b.getAttribute('data-a');if(act===a){act=null;pose.x=pose.z=0;setAct(null);return;}
-pose.x=0;pose.z=0;AS.h=0;AS.d=0;act=a;actT=0;setAct(a);};});
-[].forEach.call(document.querySelectorAll('#moods button'),function(b){b.onclick=function(){emo=b.getAttribute('data-e');
+pose.x=0;pose.z=0;AS.h=0;AS.d=0;act=a;actT=0;setAct(a);faceMe();};});
+[].forEach.call(document.querySelectorAll('#moods button'),function(b){b.onclick=function(){emo=b.getAttribute('data-e');faceMe();
 [].forEach.call(document.querySelectorAll('#moods button'),function(x){x.classList.toggle('on',x===b);});var m=$('motion');if(!act){m.innerHTML='<i class="spark" data-sk="spark"></i><span></span>';m.lastChild.textContent=EMO[emo].txt;if(window.skDraw)window.skDraw(m.firstChild,true);}};});
 // ---------- Камера и управление
+var azT=null;function faceMe(){if(auto)azT=Math.round((az-0.3)/(Math.PI*2))*Math.PI*2+0.3;}   // повернуть робота лицом к зрителю
 var cam=new THREE.PerspectiveCamera(28,W/H,5,5000),az=0.6,el=0.18,dist=520,auto=true,ty=78;
 function place(){var cxx=root.position.x*0.6,czz=root.position.z*0.6;cam.position.set(cxx+Math.sin(az)*Math.cos(el)*dist,ty+Math.sin(el)*dist,czz+Math.cos(az)*Math.cos(el)*dist);cam.lookAt(cxx,ty,czz);}
 var cv=rend.domElement;function touchMode(){cv.style.touchAction=$('vbox').classList.contains('max')?'none':'pan-y';}touchMode();   // на телефоне: палец вверх-вниз листает страницу, вбок — крутит роботаvar ptrs={},lp=0,down=null;
@@ -1073,7 +1085,7 @@ function up(e){delete ptrs[e.pointerId];lp=0;}
 cv.addEventListener('pointerup',function(e){up(e);if(down&&down.n===1&&Math.hypot(e.clientX-down.x,e.clientY-down.y)<6)pick(e.clientX,e.clientY);down=null;});
 cv.addEventListener('pointercancel',up);
 cv.addEventListener('wheel',function(e){if(!(e.ctrlKey||e.metaKey))return;e.preventDefault();dist=Math.max(200,Math.min(1400,dist*(1+e.deltaY*0.001)));},{passive:false});
-var D0=520;function resize(){W=box.clientWidth||W;H=box.clientHeight||H;rend.setSize(W,H);cam.aspect=W/H;cam.updateProjectionMatrix();var d=cam.aspect<1?700:520;if(d!==D0){D0=d;dist=d;}}
+var D0=520;function resize(){W=box.clientWidth||W;H=box.clientHeight||H;rend.setSize(W,H);cam.aspect=W/H;cam.updateProjectionMatrix();var d=cam.aspect<1?640:(W<560?430:520);if(d!==D0){D0=d;dist=d;}}
 window.addEventListener('resize',resize);resize();dist=D0;
 function setV(v){[].forEach.call(document.querySelectorAll('#views button'),function(b){b.classList.toggle('on',b.getAttribute('data-v')===v);});}
 [].forEach.call(document.querySelectorAll('#views button'),function(b){b.onclick=function(){var v=b.getAttribute('data-v');setV(v);dist=D0;auto=(v==='auto');
@@ -1103,7 +1115,7 @@ window.__pickPart=function(p){setM('inner');selF({o:p.mesh,i:p.mesh.userData.inf
 var onScreen=true;if('IntersectionObserver' in window){new IntersectionObserver(function(en){onScreen=en[0].isIntersecting;}).observe(box);}
 var last=performance.now();
 function tick(t){requestAnimationFrame(tick);var dt=Math.min(0.05,(t-last)/1000);last=t;if(!onScreen||document.hidden)return;
-runAct(dt);morph(dt);servo(dt);drawFace(t);if(auto)az+=0.0026;if(selBox)selBox.update();place();rend.render(scene,cam);}
+runAct(dt);morph(dt);servo(dt);drawFace(t);if(azT!==null){az+=(azT-az)*Math.min(1,dt*3.5);if(Math.abs(azT-az)<0.005)azT=null;}else if(auto)az+=0.0026;if(selBox)selBox.update();place();rend.render(scene,cam);}
 requestAnimationFrame(tick);
 // для проверки: прогнать анимацию на sec секунд вперёд без requestAnimationFrame
 function step(sec){var n=Math.round(sec*60),tt=performance.now();for(var i=0;i<n;i++){runAct(1/60);morph(1/60);servo(1/60);}drawFace(tt);if(selBox)selBox.update();place();rend.render(scene,cam);}
