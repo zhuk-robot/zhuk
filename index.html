@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <title>Робот «Жук» — Infomatrix Ukraine 2027</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -78,7 +78,12 @@ section{max-width:1180px;margin:0 auto;padding:clamp(50px,8vw,96px) clamp(18px,4
 .viewbox.max{position:fixed;inset:0;z-index:50;background:var(--paper);padding:10px}
 .vwrap{position:relative}
 #view{width:100%;height:min(72vh,720px);min-height:420px;position:relative}
-.viewbox.max #view{height:calc(100vh - 190px);min-height:0}
+.viewbox.max{display:flex;flex-direction:column;overflow:hidden}
+body.lock .stage{z-index:60}   /* .stage изолирован (рисованная рамка) — поднимаем его целиком над страницей */
+.viewbox.max .vwrap{flex:1 1 auto;min-height:0}
+.viewbox.max #view{height:100%;min-height:0}
+.viewbox.max .dock{flex:0 0 auto;margin-top:8px}
+.ov-hint{display:none}
 .ov{position:absolute;z-index:2;pointer-events:none}
 .ov-tl{top:6px;left:10px}
 .dims{font:600 26px var(--hand);color:var(--soft)}
@@ -169,11 +174,26 @@ section{max-width:1180px;margin:0 auto;padding:clamp(50px,8vw,96px) clamp(18px,4
   #view{height:62vh;min-height:360px}
   .btn{font-size:22px;padding:6px 14px}
   #pick{top:auto;bottom:8px;left:8px;right:8px;width:auto;max-width:none}
-  .ov-bl{left:6px;right:6px;bottom:auto;top:40px}
+  .ov-bl{left:6px;right:6px;bottom:auto;top:64px}
   #vmax span{display:none}
   .dims{font-size:20px;padding-right:56px}
   .nav nav{justify-content:flex-start}
   .stage{padding:8px}
+  /* телефон: кнопки — лентой, листается пальцем вбок; крупные, под палец */
+  .dock{gap:6px;margin-top:12px}
+  .dock .lbl{font-size:22px;margin-top:4px}
+  .dock .row.scroll{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;
+    margin:0 -8px;padding:4px 8px 8px;scroll-snap-type:x proximity}
+  .dock .row.scroll::-webkit-scrollbar{display:none}
+  .dock .row.scroll .btn{flex:0 0 auto;scroll-snap-align:start;min-height:42px}
+  .dock .row.scroll .row{flex-wrap:nowrap}
+  #views{margin-left:10px!important}
+  #view{height:56vh;min-height:320px}
+  .ov-hint{display:block;left:0;right:0;bottom:6px;text-align:center;font:600 18px var(--hand);color:var(--soft)}
+  .ov-bl{font-size:15px}
+  .viewbox.max{padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+  .viewbox.max .dock .lbl{display:none}
+  .viewbox.max .ov-hint{display:none}
 }
 @media (prefers-reduced-motion:reduce){.write,.reveal{transition:none;clip-path:none}}
 </style>
@@ -223,14 +243,15 @@ section{max-width:1180px;margin:0 auto;padding:clamp(50px,8vw,96px) clamp(18px,4
       <div id="pick" class="tape" hidden><b id="pickn"></b><p id="pickd"></p><div class="sz" id="picks"></div><button id="pickx" aria-label="Закрыть">✕</button></div>
       <div class="ov ov-bl"><p id="motion"></p></div>
       <div class="ov ov-br">тяните мышью — вращать<br>Ctrl + колесо — ближе<br>клик по детали — что это</div>
+      <div class="ov ov-hint">палец вбок — крутить · два пальца — ближе · тап по детали</div>
     </div>
     <div class="dock">
       <span class="lbl">Сделай:</span>
-      <div class="row"><button class="btn act" data-sk="box" data-a="look">Осмотреться</button><button class="btn act" data-sk="box" data-a="nod">Кивнуть</button><button class="btn act" data-sk="box" data-a="wave">Помахать</button><button class="btn act" data-sk="box" data-a="drive">Проехать</button></div>
+      <div class="row scroll"><button class="btn act" data-sk="box" data-a="look">Осмотреться</button><button class="btn act" data-sk="box" data-a="nod">Кивнуть</button><button class="btn act" data-sk="box" data-a="no">«Нет»</button><button class="btn act" data-sk="box" data-a="wave">Помахать</button><button class="btn act" data-sk="box" data-a="hug">Обнять</button><button class="btn act" data-sk="box" data-a="dance">Танец</button><button class="btn act" data-sk="box" data-a="scare">Испугаться</button><button class="btn act" data-sk="box" data-a="spin">Покрутиться</button><button class="btn act" data-sk="box" data-a="sleep">Уснуть</button><button class="btn act" data-sk="box" data-a="drive">Проехать</button></div>
       <span class="lbl">Настроение:</span>
-      <div class="row" id="moods"><button class="btn sm on" data-sk="solid" data-e="joy">Радость</button><button class="btn sm" data-sk="box" data-e="sad">Грусть</button><button class="btn sm" data-sk="box" data-e="int">Интерес</button><button class="btn sm" data-sk="box" data-e="ang">Злость</button><button class="btn sm" data-sk="box" data-e="sur">Удивление</button><button class="btn sm" data-sk="box" data-e="slp">Сон</button></div>
+      <div class="row scroll" id="moods"><button class="btn sm on" data-sk="solid" data-e="joy">Радость</button><button class="btn sm" data-sk="box" data-e="laugh">Смех</button><button class="btn sm" data-sk="box" data-e="love">Любовь</button><button class="btn sm" data-sk="box" data-e="wink">Подмигнуть</button><button class="btn sm" data-sk="box" data-e="int">Интерес</button><button class="btn sm" data-sk="box" data-e="sur">Удивление</button><button class="btn sm" data-sk="box" data-e="shy">Смущение</button><button class="btn sm" data-sk="box" data-e="conf">Непонятно</button><button class="btn sm" data-sk="box" data-e="sad">Грусть</button><button class="btn sm" data-sk="box" data-e="ang">Злость</button><button class="btn sm" data-sk="box" data-e="scar">Страх</button><button class="btn sm" data-sk="box" data-e="slp">Сон</button></div>
       <span class="lbl">Смотреть:</span>
-      <div class="row"><span class="row" id="mode"><button class="btn sm on" data-sk="solid" data-m="design">Снаружи</button><button class="btn sm" data-sk="box" data-m="inner">Внутри</button></span><span class="row" id="views" style="margin-left:18px"><button class="btn sm on" data-sk="solid" data-v="auto">Кругом</button><button class="btn sm" data-sk="box" data-v="front">Спереди</button><button class="btn sm" data-sk="box" data-v="side">Сбоку</button><button class="btn sm" data-sk="box" data-v="back">Сзади</button></span></div>
+      <div class="row scroll"><span class="row" id="mode"><button class="btn sm on" data-sk="solid" data-m="design">Снаружи</button><button class="btn sm" data-sk="box" data-m="inner">Внутри</button></span><span class="row" id="views" style="margin-left:18px"><button class="btn sm on" data-sk="solid" data-v="auto">Кругом</button><button class="btn sm" data-sk="box" data-v="front">Спереди</button><button class="btn sm" data-sk="box" data-v="side">Сбоку</button><button class="btn sm" data-sk="box" data-v="back">Сзади</button></span></div>
     </div>
   </div>
   </div>
@@ -297,8 +318,8 @@ section{max-width:1180px;margin:0 auto;padding:clamp(50px,8vw,96px) clamp(18px,4
   <span class="made"><i class="spark" data-sk="spark" style="width:20px;height:20px"></i><span>нарисовано от руки</span></span>
 </footer>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script>window.THREE||document.write('<script src="../zhuk-tools/zt/three.min.js"><\/script>');</script>
+<script src="three.min.js"></script>
+<script>window.THREE||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>');</script>
 <script id="data">
 // ---------- Размеры (мм). Ось Y вверх, Z вперёд (лицо), X влево робота. Пол — y 0.
 // Корпуса — скруглённые коробки, как голова первой версии: W×D в плане, высота H, радиус углов R, скругление рёбер B, стенка T, низ y0
@@ -823,16 +844,82 @@ var ld=new THREE.Mesh(new THREE.CircleGeometry(1.9,24),M.dark);ld.position.set(0
 for(var r=0;r<=3;r++){var n=r?r*6:1;for(var i=0;i<n;i++){var a=i/n*Math.PI*2,d=new THREE.Mesh(new THREE.CircleGeometry(0.9,12),M.hole);
 d.position.set(Math.cos(a)*r*3.6,40+Math.sin(a)*r*3.6,-(HEAD.D/2+0.05));d.rotation.y=Math.PI;g.add(d);}}})();
 var mh=new THREE.Mesh(new THREE.CircleGeometry(1,16),M.hole);mh.rotation.x=-Math.PI/2;mh.position.set(0,HEAD.H+0.05,4);head.add(lab(mh,'Микрофон','Отверстие в макушке: за ним INMP441.'));
-// ---- Детали (начинка): бруски с рёбрами
+// ---- Детали (начинка): каждая собрана как настоящая — плата, чипы, разъёмы, штырьки; габарит = размер из PARTS
 var parts=new THREE.Group(),partsP=new THREE.Group(),partsH=new THREE.Group();[parts,partsP,partsH].forEach(function(g){g.visible=false;});root.add(parts);panG.add(partsP);head.add(partsH);
-var EG=new THREE.EdgesGeometry(new THREE.BoxGeometry(1,1,1));
+var MC={};function mt(c,r,m,o){var k=c+'_'+r+'_'+m+'_'+(o||1);if(!MC[k]){MC[k]=new THREE.MeshStandardMaterial({color:C(c),roughness:r==null?0.6:r,metalness:m||0});if(o){MC[k].transparent=true;MC[k].opacity=o;}}return MC[k];}
+var CO={pcbG:0x1d6b45,pcbB:0x1f4fa8,pcbP:0x4b2a7a,pcbR:0xa1262b,pcbK:0x1c1d20,chip:0x141416,metal:0xc3c7cc,gold:0xd4a43a,white:0xeeeeea,black:0x18191b,brass:0xc89b3c,copper:0xb87333};
+function bxm(g,w,h,d,c,x,y,z,r,m){var o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mt(c,r,m));o.position.set(x||0,y||0,z||0);g.add(o);return o;}
+function cy(g,r1,r2,h,c,ax,x,y,z,r,m,seg){var o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,seg||24),mt(c,r,m));if(ax==='x')o.rotation.z=Math.PI/2;if(ax==='z')o.rotation.x=Math.PI/2;o.position.set(x||0,y||0,z||0);g.add(o);return o;}
+function ringM(g,ri,ro,h,c,y,r,m){var p=[new THREE.Vector2(ri,-h/2),new THREE.Vector2(ro,-h/2),new THREE.Vector2(ro,h/2),new THREE.Vector2(ri,h/2),new THREE.Vector2(ri,-h/2)];
+var o=new THREE.Mesh(new THREE.LatheGeometry(p,64),mt(c,r,m));o.position.y=y||0;g.add(o);return o;}
+// плата лежит в плоскости XZ: W × D, низ на y0
+function board(g,W,D,y0,c){return bxm(g,W,1.2,D,c,0,y0+0.6,0,0.55,0.05);}
+function holes(g,n,x0,z0,dx,dz,y){for(var i=0;i<n;i++){var o=cy(g,0.75,0.75,0.05,CO.gold,'y',x0+i*dx,y,z0+i*dz,0.3,0.9,12);}}
+function chip(g,w,d,h,x,y,z){bxm(g,w,h,d,CO.chip,x,y+h/2,z,0.45,0.1);}
+function smd(g,n,x0,z0,dx,y,c){for(var i=0;i<n;i++)bxm(g,1,0.5,0.5,c||0x8a6d4a,x0+i*dx,y+0.25,z0,0.5,0.2);}
+// серво: вал вдоль оси ax (знак sg), L — длинная сторона корпуса
+function servoM(g,s,ax,sg,body){var ai='xyz'.indexOf(ax),H=s[ai],oth=[0,1,2].filter(function(i){return i!==ai;}),Li=s[oth[0]]>=s[oth[1]]?oth[0]:oth[1],L=s[Li],Wi=oth[0]===Li?oth[1]:oth[0],W=s[Wi];
+var c=new THREE.Group();g.add(c);
+bxm(c,L,H-5,W,body,0,-2.5,0,0.35,0.05);                          // корпус
+bxm(c,L+0.05,0.7,W+0.05,0x0d0d10,0,H/2-10,0,0.5);                 // линия ушек крепления
+bxm(c,L-1,2,W-0.6,body,0,H/2-4,0,0.35,0.05);                      // крышка редуктора
+cy(c,W/2-0.6,W/2-0.6,1.6,body,'y',L/2-W/2,H/2-2.3,0,0.35,0.05,28); // бугор над выходной шестернёй
+cy(c,2.4,2.4,1.5,0xf2f2ee,'y',L/2-W/2,H/2-0.75,0,0.5,0,16);       // шлицевой вал
+bxm(c,L*0.55,H*0.3,0.08,0xeeeeea,-L*0.12,-H*0.12,W/2+0.04,0.7);   // наклейка
+[0xb5651d,0xd12b2b,0xf09a1c].forEach(function(cc,i){bxm(c,0.9,0.9,1.4,cc,-L/2+0.6,-H/2+3,(i-1)*1.0,0.6);}); // провод
+var ax3=new THREE.Vector3(),xv=new THREE.Vector3(),yv=new THREE.Vector3();xv.setComponent(Li,1);yv.setComponent(ai,sg);
+c.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(xv,yv,ax3.copy(xv).cross(yv)));}
+var BUILD={
+scr:function(g,s){bxm(g,86,56,1.6,CO.pcbR,0,0,-s[2]/2+0.8,0.55);bxm(g,77,54,2.2,CO.metal,-3,0,-s[2]/2+2.7,0.35,0.8);
+bxm(g,74,50,0.6,0x07080b,-3,0,s[2]/2-0.3,0.08,0.3);bxm(g,2.4,30,2.0,CO.black,41,6,-0.2);for(var i=0;i<12;i++)bxm(g,0.6,0.6,1.2,CO.gold,41,6-14+i*2.54,0.9,0.3,0.9);
+bxm(g,8,40,0.2,0xd8a33a,37,0,-s[2]/2+1.7,0.6);},
+cam:function(g,s){bxm(g,8.5,8.5,3,CO.black,0,0,-1.5);cy(g,3.2,3.2,2.6,CO.black,'z',0,0,1.3);cy(g,2.0,2.0,0.3,0x203a66,'z',0,0,2.75,0.05,0.6);bxm(g,6,0.15,10,0xd8a33a,0,-4.2,-2);},
+esp:function(g,s){board(g,55,27,0.5,CO.pcbG);[-12.2,12.2].forEach(function(z){bxm(g,48.3,2.5,2.5,CO.black,0,-0.75,z);for(var i=0;i<19;i++)bxm(g,0.64,3.5,0.64,CO.gold,-22.86+i*2.54,-3.25,z,0.3,0.9);});
+bxm(g,18,0.8,25.5,0x2b2d31,-10,2.1,0);bxm(g,16,2.2,17.6,CO.metal,-10,3.6,2.8,0.3,0.9);bxm(g,15,0.1,5,CO.gold,-10,2.55,-10,0.3,0.9);
+bxm(g,7.5,3.2,9,CO.metal,23.6,3.3,0,0.3,0.9);bxm(g,8,1.4,3,CO.black,8,2.4,-8);chip(g,5,5,1,8,1.7,4);[[14,8],[14,-8]].forEach(function(q){bxm(g,3.5,1.6,3.5,CO.metal,q[0],2.5,q[1],0.4,0.6);cy(g,0.9,0.9,0.6,CO.black,'y',q[0],3.6,q[1]);});
+bxm(g,1,0.5,1,0xff3b30,18,2,10);},
+mic:function(g,s){board(g,14,14,-1.5,CO.pcbP);cy(g,2.2,2.2,1.3,CO.metal,'y',0,0.35,1,0.3,0.9);chip(g,2,2,0.6,3.5,-0.3,-3);holes(g,6,-6.35,-5.6,2.54,0,-0.28);},
+tch:function(g,s){board(g,15,11,-1.5,0x2a6fd6);chip(g,2.2,1.6,0.8,-2,-0.3,1);bxm(g,1,0.5,1,0xff3b30,3,0,1,0.4);holes(g,3,-2.54,-4,2.54,0,-0.28);cy(g,4,4,0.05,CO.copper,'y',0,-1.55,0,0.4,0.8);},
+spk:function(g,s){cy(g,14,14,0.8,0x2a2b2e,'z',0,0,-2.4,0.6);var co=new THREE.Mesh(new THREE.CylinderGeometry(12.5,5,1.8,40,1,true),mt(0x161616,0.9,0));co.rotation.x=-Math.PI/2;co.position.z=-1.6;g.add(co);
+var dc=new THREE.Mesh(new THREE.SphereGeometry(4.5,20,10,0,Math.PI*2,0,Math.PI/2),mt(0x222222,0.7,0));dc.rotation.x=-Math.PI/2;dc.position.z=-1.2;dc.scale.set(1,0.5,1);g.add(dc);
+cy(g,8,8,3.2,CO.metal,'z',0,0,1.2,0.35,0.9);bxm(g,2.5,1,0.4,CO.gold,10.5,6,-2.2,0.3,0.9);bxm(g,2.5,1,0.4,CO.gold,-10.5,6,-2.2,0.3,0.9);},
+amp:function(g,s){board(g,19,17,-1.5,CO.pcbP);chip(g,3,3,0.8,0,-0.3,0);smd(g,4,-5,4,2.5,-0.3);holes(g,7,-7.6,-7,2.54,0,-0.28);bxm(g,6,1.2,4,0x2e8b57,5,0.3,5);},
+svt:function(g,s){servoM(g,s,'x',1,0x23262b);},
+svp:function(g,s){servoM(g,s,'y',1,0x23262b);},
+svl:function(g,s){servoM(g,s,'x',1,0x2d5fb5);},
+svr:function(g,s){servoM(g,s,'x',-1,0x2d5fb5);},
+brg:function(g,s){ringM(g,17.6,21,7,CO.metal,0,0.25,0.95);ringM(g,16.1,17.6,6.4,0x1d3f8a,0,0.6,0);ringM(g,15,16.1,7,CO.metal,0,0.25,0.95);},
+tf1:function(g,s){bxm(g,10.7,25,1,CO.pcbP,0,0,-1,0.55);bxm(g,4.4,2.4,1,CO.black,0,8,0.5,0.4);bxm(g,1,1,0.05,0x203a66,-1,8,1.03,0.05,0.6);bxm(g,1,1,0.05,0x203a66,1,8,1.03,0.05,0.6);
+chip(g,2,2,0.5,2.5,0,-0.5);for(var i=0;i<6;i++){var o=cy(g,0.75,0.75,0.05,CO.gold,'z',-4.6+i*1.84*1,-10.5,-0.48,0.3,0.9,12);}bxm(g,1,0.5,0.5,0x8a6d4a,-3,3,-0.25);},
+tp:function(g,s){board(g,28,17,-1.5,0x2a5db0);bxm(g,9,3.2,7.5,CO.metal,0,0.3,-17/2+3.75,0.3,0.9);chip(g,5,4,1.4,0,-0.3,3);bxm(g,1,0.5,1,0xff3b30,6,0,5,0.4);bxm(g,1,0.5,1,0x2f7bff,8,0,5,0.4);smd(g,4,-10,4,2.2,-0.3);
+holes(g,2,12,-6,0,12,-0.28);holes(g,2,-12,-6,0,12,-0.28);},
+reg:function(g,s){board(g,18,14,-1.5,CO.pcbG);bxm(g,4.5,3,4.5,0x2a2a2a,-4,0,0,0.6);chip(g,3,3,0.8,3,-0.3,0);smd(g,3,1,4.5,2,-0.3,0xc2a46a);holes(g,4,-3.8,-6,2.54,0,-0.28);},
+c3:function(g,s){board(g,18,22.5,-2.25,CO.pcbK);chip(g,5,5,0.9,0,-1.05,-1);bxm(g,7.5,3.2,8,CO.metal,0,0.55,-22.5/2+3.6,0.3,0.9);bxm(g,3,1,1.2,0xeeeeee,0,-0.55,9.5,0.4);
+bxm(g,2.4,1.2,1.6,CO.metal,-6,-0.45,-6,0.4,0.6);bxm(g,2.4,1.2,1.6,CO.metal,6,-0.45,-6,0.4,0.6);holes(g,8,-8.2,-5,0,2.54,-1.03);holes(g,8,8.2,-5,0,2.54,-1.03);},
+mpu:function(g,s){board(g,21,16,-1.5,0x2a5db0);chip(g,4,4,0.9,0,-0.3,0);smd(g,3,-6,4,2,-0.3);holes(g,8,-8.9,-6.5,2.54,0,-0.28);},
+bat:function(g,s){var b=new THREE.Mesh(new THREE.ExtrudeGeometry(rr(s[0]-2,s[2]-6,3),{depth:s[1]-2,bevelEnabled:true,bevelThickness:1,bevelSize:1,bevelSegments:3,curveSegments:8}),mt(0xcfd3d8,0.35,0.7));
+b.geometry.rotateX(-Math.PI/2);b.geometry.translate(0,-(s[1]-2)/2,-1.5);g.add(b);bxm(g,s[0]-2,0.4,4,0xcfd3d8,0,0,s[2]/2-2,0.35,0.7);bxm(g,s[0]-6,s[1]-1,3,0xd8a33a,0,0,s[2]/2-4.6,0.6);
+bxm(g,1.2,1.2,3,0xd12b2b,-3,0,s[2]/2-1.5,0.6);bxm(g,1.2,1.2,3,0x111111,3,0,s[2]/2-1.5,0.6);bxm(g,24,0.3,26,0xffffff,0,s[1]/2+0.15,-4,0.8);},
+bal:function(g,s){bxm(g,s[0],s[1],s[2],0x7b8088,0.35,0.85);[-22,22].forEach(function(z){cy(g,2.6,1.6,0.5,0x2b2d31,'y',0,s[1]/2,z,0.5,0.6);cy(g,1.6,1.6,0.6,0x9aa0a8,'y',0,s[1]/2,z,0.3,0.9,6);});},
+drv:function(g,s){board(g,18,15,-2,0xa1262b);chip(g,4,3,0.9,0,-0.8,0);smd(g,4,-5,4.5,2.6,-0.8);holes(g,6,-6.35,-6,2.54,0,-0.78);holes(g,6,-6.35,6,2.54,0,-0.78);},
+tc1:null,tc2:null};
+function motorN20(g,s,sg){var c=new THREE.Group();c.scale.x=sg;g.add(c);
+// от внутреннего торца к колесу: крышка с выводами, корпус мотора, редуктор, вал
+bxm(c,1.5,8,10,0x1a1a1a,-11.25,0,0,0.6);bxm(c,0.4,1.4,0.3,CO.copper,-12.1,2.2,0,0.4,0.8);bxm(c,0.4,1.4,0.3,CO.copper,-12.1,-2.2,0,0.4,0.8);
+var cg=new THREE.Group();cy(cg,6,6,13.5,0xd5d8dc,'x',-3.75,0,0,0.3,0.85,32);cg.scale.set(1,10/12,1);c.add(cg);
+bxm(c,0.8,10,12,0xbfc3c8,3.4,0,0,0.3,0.9);bxm(c,0.8,10,12,0xbfc3c8,11.6,0,0,0.3,0.9);
+[[7.5,1.5,4],[7.5,-1.8,3.2],[7.5,0.5,-3]].forEach(function(q){cy(c,q[1]>0?3.2:2.6,q[1]>0?3.2:2.6,1.2,CO.brass,'x',q[0],q[1],q[2],0.35,0.9,20);});
+[-3,3].forEach(function(y){cy(c,0.5,0.5,8,0x9aa0a8,'x',7.5,y,4.5,0.3,0.9,8);});
+cy(c,1.5,1.5,6.5,0xb8bcc2,'x',15.2,0,0,0.25,0.95,16);}
+['mfl','mfr','mrl','mrr'].forEach(function(id){BUILD[id]=function(g,s,p){motorN20(g,s,p.c[0]>0?1:-1);};});
+BUILD.tc1=BUILD.tc2=function(g,s){bxm(g,10.2,4.5,5.8,0x111111,0,1.25,0,0.5);[-2.55,2.55].forEach(function(x,i){cy(g,2.4,2.4,2.4,i?0x111111:0x6fa8ff,'y',x,-2.3,0,0.1,0.1,20);});
+holes(g,4,-3.8,0,2.54,0,3.52);};
 PARTS.forEach(function(p){var par=p.at==='head'?partsH:(p.at==='pan'?partsP:parts);
 var lc=p.at==='head'?[p.c[0],p.c[1]-HEAD.y0,p.c[2]]:p.c;
-var m=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshStandardMaterial({color:C(p.col),roughness:0.6,metalness:0.1}));
-if(p.id==='brg'){m=new THREE.Mesh(new THREE.CylinderGeometry(0.5,0.5,1,40),m.material);}
-m.scale.set(p.s[0],p.s[1],p.s[2]);m.position.set(lc[0],lc[1],lc[2]);
-m.add(new THREE.LineSegments(p.id==='brg'?new THREE.EdgesGeometry(new THREE.CylinderGeometry(0.5,0.5,1,24)):EG,new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:0.5})));
-par.add(m);p.mesh=m;m.userData.info={n:p.name,d:p.d,part:p};});
+var g=new THREE.Group();g.position.set(lc[0],lc[1],lc[2]);
+if(BUILD[p.id])BUILD[p.id](g,p.s,p);else bxm(g,p.s[0],p.s[1],p.s[2],p.col);
+g.traverse(function(o){if(o.isMesh){o.castShadow=true;}});
+par.add(g);p.mesh=g;g.userData.info={n:p.name,d:p.d,part:p};});
 // ---- Габариты
 function dims(){var b=new THREE.Box3();root.updateMatrixWorld(true);DIM.forEach(function(o){b.expandByObject(o);});return b.getSize(new THREE.Vector3());}
 var bs=dims();$('dims').innerHTML='Ш <b>'+Math.round(bs.x)+'</b> × Д <b>'+Math.round(bs.z)+'</b> × В <b>'+Math.round(bs.y)+'</b> мм · цельный корпус';
@@ -840,38 +927,69 @@ var bs=dims();$('dims').innerHTML='Ш <b>'+Math.round(bs.x)+'</b> × Д <b>'+Mat
 var cc=document.createElement('canvas');cc.width=cc.height=128;var cx=cc.getContext('2d'),gr=cx.createRadialGradient(64,64,4,64,64,62);gr.addColorStop(0,'rgba(0,0,0,0.45)');gr.addColorStop(1,'rgba(0,0,0,0)');cx.fillStyle=gr;cx.fillRect(0,0,128,128);
 var blob=new THREE.Mesh(new THREE.PlaneGeometry(150,130),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cc),transparent:true,depthWrite:false}));blob.rotation.x=-Math.PI/2;blob.position.y=0.1;root.add(blob);
 
-// ---------- Лицо: глаза-таблетки как в первой версии + рот
+// ---------- Лицо: параметры плавно перетекают из одной эмоции в другую (как на настоящем экране 60 кадров/с)
+// ew/eh — размер глаза, er — скругление, lidIn/lidOut — верхнее веко у переносицы/у края (доля высоты),
+// cheek — щёчки снизу (улыбка глазами), low — нижнее веко, sL/sR — масштаб левого/правого глаза,
+// heart — глаза-сердечки, arcU — глаза-дуги ∩ (смех), arcD — закрытые глаза ∪ (сон), wink — левый глаз подмигивает,
+// mw/mc/mo/mwav/mx — рот: ширина, изгиб (+ улыбка), открытость, волна, сдвиг; blush, tear, sweat, zzz, q, vein, shake — значки
+var FDEF={r:143,g:245,b:228,ew:70,eh:150,er:0.5,lidIn:0,lidOut:0,cheek:0,low:0,sL:1,sR:1,heart:0,arcU:0,arcD:0,wink:0,
+mw:34,mc:0.7,mo:0,mwav:0,mx:0,blush:0,tear:0,sweat:0,zzz:0,q:0,vein:0,shake:0,lx:0,ly:0};
+function hex(c){return {r:parseInt(c.substr(1,2),16),g:parseInt(c.substr(3,2),16),b:parseInt(c.substr(5,2),16)};}
 var EMO={
-joy:{col:'#8ff5e4',eh:150,ew:70,sq:1,mouth:'smile',pan:0,tilt:-0.05,arm:0,txt:'Радость: глаза-дуги и улыбка.'},
-sad:{col:'#7fb6e8',eh:120,ew:68,lid:[-16,28],mouth:'frown',pan:0,tilt:0.12,arm:-0.12,txt:'Грусть: веки опущены к краям, голова опущена (серво наклона).'},
-int:{col:'#8ff5e4',eh:150,ew:70,big:1,mouth:'o',pan:0.28,tilt:-0.14,arm:0,lx:22,ly:-12,txt:'Интерес: один глаз больше, голова наклонена и повёрнута.'},
-ang:{col:'#ff5a4a',eh:118,ew:72,lid:[34,-8],mouth:'flat',pan:0,tilt:0.08,arm:0.15,txt:'Злость: красные косые глаза, голова чуть вниз.'},
-sur:{col:'#8ff5e4',eh:170,ew:96,round:1,mouth:'O',pan:0,tilt:-0.12,arm:0.5,txt:'Удивление: большие круглые глаза, голова назад, ручки вперёд.'},
-slp:{col:'#5fb8c8',eh:14,ew:70,closed:1,mouth:'tiny',pan:0,tilt:0.12,arm:0,nb:1,txt:'Сон: глаза-щёлочки, голова опущена, не моргает.'}};
-var emo='joy',look={x:0,y:0},lookT={x:0,y:0},blinkAt=0,CW=592,CH=400;
-function pill(x,y,w,h,r){r=Math.min(r,w/2,h/2);fx.beginPath();fx.moveTo(x-w/2+r,y-h/2);fx.arcTo(x+w/2,y-h/2,x+w/2,y+h/2,r);fx.arcTo(x+w/2,y+h/2,x-w/2,y+h/2,r);fx.arcTo(x-w/2,y+h/2,x-w/2,y-h/2,r);fx.arcTo(x-w/2,y-h/2,x+w/2,y-h/2,r);fx.closePath();fx.fill();}
-function drawFace(t){var E=EMO[emo];fx.setTransform(1,0,0,1,0,0);fx.fillStyle='#020203';fx.fillRect(0,0,CW,CH);
-var bl=1;if(!E.nb){var ph=(t-blinkAt)%3900;if(ph<140)bl=Math.max(0.08,Math.abs(ph-70)/70);}
-var ox=look.x,oy=look.y,mid=CW/2;fx.fillStyle=E.col;fx.strokeStyle=E.col;fx.lineCap='round';
-[-1,1].forEach(function(sd){var x=mid+sd*134+ox,y=172+oy,w=E.ew*1.18,h=E.eh*1.12;
-if(E.big&&sd>0){w*=1.15;h*=1.18;}
-if(E.closed){fx.lineWidth=16;fx.beginPath();fx.arc(x,y-40,50,Math.PI*0.25,Math.PI*0.75);fx.stroke();return;}
-h=Math.max(10,h*bl);pill(x,y,w,h,E.round?w/2:w/2);
-fx.fillStyle='#020203';
-if(E.sq){fx.beginPath();fx.ellipse(x,y+h*0.62,w*0.85,h*0.5,0,0,Math.PI*2);fx.fill();}
-if(E.lid){var inner=E.lid[0],outer=E.lid[1],xi=x-sd*w*0.8,xo=x+sd*w*0.8,tp=y-h/2;
-fx.beginPath();fx.moveTo(xi,tp+inner);fx.lineTo(xo,tp+outer);fx.lineTo(xo,tp-60);fx.lineTo(xi,tp-60);fx.closePath();fx.fill();}
-fx.fillStyle=E.col;});
-var my=318+oy*0.5,mx=mid+ox*0.6;fx.lineWidth=13;
-if(E.mouth==='smile'){fx.beginPath();fx.arc(mx,my-30,40,Math.PI*0.2,Math.PI*0.8);fx.stroke();}
-else if(E.mouth==='frown'){fx.beginPath();fx.arc(mx,my+30,34,Math.PI*1.25,Math.PI*1.75);fx.stroke();}
-else if(E.mouth==='o'){fx.lineWidth=10;fx.beginPath();fx.arc(mx+10,my-4,13,0,Math.PI*2);fx.stroke();}
-else if(E.mouth==='flat'){fx.beginPath();fx.moveTo(mx-32,my);fx.lineTo(mx+32,my);fx.stroke();}
-else if(E.mouth==='O'){fx.beginPath();fx.ellipse(mx,my-2,20,26,0,0,Math.PI*2);fx.fill();}
-else if(E.mouth==='tiny'){fx.beginPath();fx.moveTo(mx-14,my-6);fx.lineTo(mx+14,my-6);fx.stroke();
-fx.font='600 44px system-ui,sans-serif';fx.globalAlpha=0.55+0.25*Math.sin(t*0.003);fx.fillText('z',420,90);fx.font='600 30px system-ui,sans-serif';fx.fillText('z',462,56);fx.globalAlpha=1;}
+joy:{n:'Радость',col:'#8ff5e4',f:{cheek:1,mw:40,mc:1,blush:0.35},pan:0,tilt:-0.05,arm:0,idle:'calm',txt:'Радость: глаза-полумесяцы и улыбка.'},
+laugh:{n:'Смех',col:'#8ff5e4',f:{arcU:1,mw:44,mc:1,mo:0.85,blush:0.6},pan:0,tilt:-0.1,arm:0.25,idle:'bob',txt:'Смех: глаза-дуги, рот открыт, голова трясётся от смеха.'},
+love:{n:'Любовь',col:'#ff7aa8',f:{heart:1,mw:30,mc:0.9,blush:1},pan:0,tilt:-0.06,arm:0.35,idle:'sway',txt:'Любовь: глаза-сердечки, румянец, покачивается.'},
+wink:{n:'Подмигнуть',col:'#8ff5e4',f:{wink:1,cheek:0.6,mw:30,mc:0.9,mx:16,blush:0.3},pan:0.15,tilt:-0.04,arm:0,idle:'calm',txt:'Подмигивает левым глазом.'},
+int:{n:'Интерес',col:'#8ff5e4',f:{sR:1.16,sL:0.94,lidIn:0.08,mw:12,mc:0,mo:0.45,mx:12,lx:22,ly:-12},pan:0.28,tilt:-0.14,arm:0,idle:'calm',txt:'Интерес: один глаз больше, голова повёрнута.'},
+sur:{n:'Удивление',col:'#8ff5e4',f:{ew:96,eh:170,er:0.5,mw:18,mc:0,mo:1},pan:0,tilt:-0.16,arm:0.6,idle:'calm',txt:'Удивление: большие круглые глаза, ручки вперёд.'},
+shy:{n:'Смущение',col:'#8ff5e4',f:{ew:62,eh:118,low:0.22,mw:20,mc:0.2,mwav:0.7,blush:1,sweat:0.7,lx:-34,ly:20},pan:0.35,tilt:0.12,arm:0.35,idle:'peek',txt:'Смущение: краснеет, отводит взгляд и подглядывает.'},
+conf:{n:'Непонятно',col:'#8ff5e4',f:{sL:0.78,sR:1.06,lidIn:0.12,lidOut:-0.04,mw:24,mc:-0.1,mwav:1,q:1,lx:18,ly:-16},pan:-0.25,tilt:-0.08,arm:0.15,idle:'ponder',txt:'Не понимает: глаза разные, рот волной, вопрос.'},
+sad:{n:'Грусть',col:'#7fb6e8',f:{eh:120,lidIn:-0.12,lidOut:0.24,mw:28,mc:-1,tear:1,ly:14},pan:0,tilt:0.16,arm:-0.15,idle:'droop',txt:'Грусть: веки опущены к краям, слеза, голова вниз.'},
+ang:{n:'Злость',col:'#ff5a4a',f:{eh:118,ew:72,lidIn:0.3,lidOut:-0.05,mw:30,mc:-0.35,vein:1},pan:0,tilt:0.08,arm:0.2,idle:'huff',txt:'Злость: красные косые глаза, ручки дёргаются.'},
+scar:{n:'Страх',col:'#c8d8ff',f:{ew:52,eh:96,er:0.5,mw:28,mc:-0.2,mo:0.3,mwav:0.8,sweat:1,shake:1},pan:0,tilt:-0.1,arm:1.25,idle:'tremble',txt:'Страх: маленькие дрожащие глаза, закрывается ручками.'},
+slp:{n:'Сон',col:'#5fb8c8',f:{arcD:1,mw:12,mc:0,zzz:1},pan:0,tilt:0.16,arm:0,nb:1,idle:'breath',txt:'Сон: глаза закрыты, голова опущена, медленно «дышит».'}};
+for(var ek in EMO){var e=EMO[ek],c0=hex(e.col),F={};for(var k in FDEF)F[k]=FDEF[k];for(var k2 in e.f)F[k2]=e.f[k2];F.r=c0.r;F.g=c0.g;F.b=c0.b;e.F=F;}
+var emo='joy',FC0={};for(var k3 in EMO.joy.F)FC0[k3]=EMO.joy.F[k3];
+var look={x:0,y:0},lookT={x:0,y:0},CW=592,CH=400,nextBlink=1500,blinkT=-1,dbl=false;
+function faceEmo(){return (act&&ACT[act].emo&&ACT[act].emo(actT))||emo;}
+function morph(dt){var T=EMO[faceEmo()].F,k=Math.min(1,dt*9);for(var q in T)FC0[q]+=(T[q]-FC0[q])*k;}
+function rrect(x,y,w,h,r){r=Math.min(r,w/2,h/2);fx.beginPath();fx.moveTo(x-w/2+r,y-h/2);fx.arcTo(x+w/2,y-h/2,x+w/2,y+h/2,r);fx.arcTo(x+w/2,y+h/2,x-w/2,y+h/2,r);fx.arcTo(x-w/2,y+h/2,x-w/2,y-h/2,r);fx.arcTo(x-w/2,y-h/2,x+w/2,y-h/2,r);fx.closePath();fx.fill();}
+function heartP(x,y,s){fx.beginPath();fx.moveTo(x,y+s*0.75);fx.bezierCurveTo(x-s*1.25,y-s*0.05,x-s*0.7,y-s*0.95,x,y-s*0.38);fx.bezierCurveTo(x+s*0.7,y-s*0.95,x+s*1.25,y-s*0.05,x,y+s*0.75);fx.fill();}
+function drawFace(t){var F=FC0,E=EMO[faceEmo()],col='rgb('+Math.round(F.r)+','+Math.round(F.g)+','+Math.round(F.b)+')',BG='#020203';
+fx.setTransform(1,0,0,1,0,0);fx.globalAlpha=1;fx.fillStyle=BG;fx.fillRect(0,0,CW,CH);
+// моргание: случайно каждые 2–6 с, иногда дважды подряд
+var bl=1;if(!E.nb){if(blinkT<0&&t>nextBlink){blinkT=t;}if(blinkT>=0){var ph=t-blinkT;if(ph<150)bl=Math.max(0.06,Math.abs(ph-75)/75);else{blinkT=-1;if(!dbl&&Math.random()<0.25){dbl=true;nextBlink=t+120;}else{dbl=false;nextBlink=t+2000+Math.random()*4000;}}}}
+var sh=F.shake>0.01?F.shake*3*Math.sin(t*0.09):0,ox=look.x+sh,oy=look.y,mid=CW/2;
+fx.fillStyle=col;fx.strokeStyle=col;fx.lineCap='round';fx.lineJoin='round';
+[-1,1].forEach(function(sd){var sc=sd<0?F.sL:F.sR,x=mid+sd*134+ox,y=172+oy,w=F.ew*1.18*sc,h=F.eh*1.12*sc;
+var wk=sd<0?F.wink:0,aU=Math.max(F.arcU,wk),pa=(1-F.heart)*(1-aU)*(1-F.arcD);
+if(pa>0.01){fx.globalAlpha=pa;var hh=Math.max(10,h*bl);fx.fillStyle=col;rrect(x,y,w,hh,w*F.er);fx.fillStyle=BG;
+if(F.cheek>0.01){fx.beginPath();fx.ellipse(x,y+hh*0.62+(1-F.cheek)*hh*0.7,w*0.85,hh*0.5,0,0,Math.PI*2);fx.fill();}
+if(F.low>0.01){fx.fillRect(x-w,y+hh/2-F.low*hh,w*2,F.low*hh+2);}
+if(Math.abs(F.lidIn)>0.005||Math.abs(F.lidOut)>0.005){var xi=x-sd*w*0.8,xo=x+sd*w*0.8,tp=y-hh/2;
+fx.beginPath();fx.moveTo(xi,tp+F.lidIn*hh);fx.lineTo(xo,tp+F.lidOut*hh);fx.lineTo(xo,tp-80);fx.lineTo(xi,tp-80);fx.closePath();fx.fill();}}
+fx.fillStyle=col;
+if(F.heart>0.01){fx.globalAlpha=F.heart;var hs=56*sc*(1+0.07*Math.sin(t*0.008));heartP(x,y,hs);}
+if(aU>0.01){fx.globalAlpha=aU;fx.lineWidth=17;fx.beginPath();fx.arc(x,y+26,w*0.62,Math.PI*1.18,Math.PI*1.82);fx.stroke();}
+if(F.arcD>0.01){fx.globalAlpha=F.arcD;fx.lineWidth=16;fx.beginPath();fx.arc(x,y-40,52,Math.PI*0.25,Math.PI*0.75);fx.stroke();}
+fx.globalAlpha=1;});
+// румянец
+if(F.blush>0.01){fx.globalAlpha=F.blush*0.55;fx.fillStyle='#ff6f91';[-1,1].forEach(function(sd){fx.beginPath();fx.ellipse(mid+sd*196+ox*0.8,262+oy*0.6,34,16,0,0,Math.PI*2);fx.fill();});fx.globalAlpha=1;}
+// рот: одна кривая, которая умеет быть улыбкой, грустью, «о», открытым смехом и волной
+var my=318+oy*0.5,mx=mid+ox*0.6+F.mx,mw=F.mw,bend=F.mc*34;fx.fillStyle=col;fx.strokeStyle=col;fx.lineWidth=12;
+if(F.mo>0.04){fx.beginPath();fx.moveTo(mx-mw,my);fx.quadraticCurveTo(mx,my+bend-F.mo*26,mx+mw,my);fx.quadraticCurveTo(mx,my+bend+F.mo*56,mx-mw,my);fx.fill();
+fx.lineWidth=8;fx.stroke();}
+else{fx.beginPath();if(F.mwav>0.05){for(var i=0;i<=24;i++){var u=i/24,xx=mx-mw+2*mw*u,yy=my+bend*(1-Math.pow(2*u-1,2))+Math.sin(u*Math.PI*4+t*0.006)*9*F.mwav;i?fx.lineTo(xx,yy):fx.moveTo(xx,yy);}}
+else{fx.moveTo(mx-mw,my);fx.quadraticCurveTo(mx,my+bend*2,mx+mw,my);}fx.stroke();}
+// значки
+if(F.tear>0.02){var tp2=(t*0.0006)%1;fx.globalAlpha=F.tear*(1-tp2*0.7);fx.fillStyle='#7fd0ff';var tx=mid+134*1.0+ox+40,ty=230+tp2*120;
+fx.beginPath();fx.moveTo(tx,ty-16);fx.quadraticCurveTo(tx+11,ty+2,tx,ty+8);fx.quadraticCurveTo(tx-11,ty+2,tx,ty-16);fx.fill();fx.globalAlpha=1;}
+if(F.sweat>0.02){fx.globalAlpha=F.sweat;fx.fillStyle='#9fdcff';var sx=CW-70,sy2=70+6*Math.sin(t*0.004);fx.beginPath();fx.moveTo(sx,sy2-22);fx.quadraticCurveTo(sx+15,sy2+4,sx,sy2+12);fx.quadraticCurveTo(sx-15,sy2+4,sx,sy2-22);fx.fill();fx.globalAlpha=1;}
+if(F.vein>0.02){fx.globalAlpha=F.vein;fx.strokeStyle='#ff5a4a';fx.lineWidth=8;var vx=CW-78,vy=62,vs=1+0.12*Math.sin(t*0.012);
+[[1,1],[-1,1],[1,-1],[-1,-1]].forEach(function(q){fx.beginPath();fx.moveTo(vx+q[0]*6*vs,vy+q[1]*20*vs);fx.quadraticCurveTo(vx+q[0]*6*vs,vy+q[1]*6*vs,vx+q[0]*20*vs,vy+q[1]*6*vs);fx.stroke();});fx.globalAlpha=1;}
+if(F.q>0.02){fx.globalAlpha=F.q;fx.fillStyle=col;fx.font='700 72px system-ui,sans-serif';fx.fillText('?',CW-86,92+5*Math.sin(t*0.004));fx.globalAlpha=1;}
+if(F.zzz>0.02){fx.fillStyle=col;for(var zi=0;zi<3;zi++){var zp=((t*0.00035)+zi/3)%1;fx.globalAlpha=F.zzz*Math.sin(zp*Math.PI);fx.font='700 '+Math.round(26+zp*26)+'px system-ui,sans-serif';fx.fillText('z',CW-150+zp*70,120-zp*90);}fx.globalAlpha=1;}
 ftex.needsUpdate=true;}
-
 // ---------- Серво: плавно к цели с ограничением скорости (как настоящие MG90S/SG90)
 var SV={pan:{v:0,t:0,rate:4.0},tilt:{v:0,t:0,rate:3.0},aL:{v:0,t:0,rate:5.0},aR:{v:0,t:0,rate:5.0}};
 function servo(dt){for(var k in SV){var s=SV[k],d=s.t-s.v,m=s.rate*dt;s.v+=Math.max(-m,Math.min(m,d))*0.6+d*Math.min(1,dt*6)*0.4;}
@@ -879,44 +997,74 @@ SV.pan.v=Math.max(-NECK.panMax,Math.min(NECK.panMax,SV.pan.v));SV.tilt.v=Math.ma
 SV.aL.v=Math.max(-0.3,Math.min(ARM.max,SV.aL.v));SV.aR.v=Math.max(-0.3,Math.min(ARM.max,SV.aR.v));
 panG.rotation.y=SV.pan.v;tiltG.rotation.x=SV.tilt.v;arms.L.rotation.x=-SV.aL.v;arms.R.rotation.x=-SV.aR.v;}
 
-// ---------- Действия
-var act=null,actT=0,pose={x:0,z:0,h:0},wheelA={l:0,r:0};
+// ---------- Действия. Двигается только то, что может настоящий робот: 2 серво головы, 2 серво ручек, 4 мотора колёс, экран
+var AS={h:0,d:0},act=null,actT=0,pose={x:0,z:0,h:0},wheelA={l:0,r:0};
+function env(s,a,b,d){return Math.max(0,Math.min(1,s/a,(d-s)/b));}   // плавный вход/выход
 var ACT={
-look:{dur:5.2,txt:'Осмотреться: серво в туловище поворачивает голову до ±90°, серво в поворотном круге наклоняет её. Глаза смотрят туда же.'},
-nod:{dur:2.0,txt:'Кивок: серво наклона качает голову вниз-вверх. Туловище стоит.'},
-wave:{dur:3.6,txt:'Помахать: серво SG90 в левом плече поднимает ручку и качает её.'},
-drive:{dur:7.0,txt:'Проехать: 4 мотора N20 — вперёд, разворот на месте (левые и правые колёса навстречу), обратно.'}};
+look:{dur:5.2,txt:'Осмотреться: серво в туловище поворачивает голову до ±90°, серво в поворотной шайбе наклоняет её. Глаза смотрят туда же.'},
+nod:{dur:2.0,emo:function(){return 'joy';},txt:'Кивок «да»: серво наклона качает голову вниз-вверх.'},
+no:{dur:2.2,emo:function(){return 'conf';},txt:'«Нет»: серво поворота качает голову влево-вправо.'},
+wave:{dur:3.6,emo:function(){return 'joy';},txt:'Помахать: серво SG90 в левом плече поднимает ручку и качает её.'},
+hug:{dur:4.2,emo:function(s){return s>0.5&&s<3.7?'love':null;},txt:'Обнять: обе ручки вперёд, подъезжает ближе, глаза-сердечки.'},
+dance:{dur:8.0,emo:function(s){return s<7.6?'laugh':null;},txt:'Танец: колёса покачивают корпус влево-вправо, голова и ручки — в такт.'},
+scare:{dur:4.4,emo:function(s){return s<3.2?'scar':(s<4.2?'shy':null);},txt:'Испугаться: резко отъезжает назад, закрывается ручками, потом осторожно возвращается.'},
+spin:{dur:3.2,emo:function(s){return s<3?'laugh':null;},txt:'Покрутиться: левые и правые колёса крутятся навстречу — полный оборот на месте.'},
+sleep:{dur:7.5,emo:function(s){return s<1.4?'shy':(s<5.4?'slp':(s<6.6?'sur':null));},txt:'Уснуть: глаза медленно закрываются, голова опускается… и он вздрагивает и просыпается.'},
+drive:{dur:7.0,txt:'Проехать: 4 мотора N20 — вперёд, разворот на месте, обратно.'}};
 function kf(t,ks){if(t<=ks[0][0])return ks[0][1];for(var i=1;i<ks.length;i++){if(t<=ks[i][0]){var a=ks[i-1],b=ks[i],u=(t-a[0])/(b[0]-a[0]);u=u*u*(3-2*u);return a[1]+(b[1]-a[1])*u;}}return ks[ks.length-1][1];}
-var TRACK=WHEEL.x;
-function runAct(dt){var E=EMO[emo];
-SV.pan.t=E.pan;SV.tilt.t=E.tilt;SV.aL.t=E.arm;SV.aR.t=E.arm;lookT.x=(E.lx||0);lookT.y=(E.ly||0);
-var dl=0,dr=0;
-if(act){actT+=dt;var s=actT,A=ACT[act];
+var TRACK=WHEEL.x,idleG={t:0,x:0,y:0,p:0};
+// поведение в покое у каждого настроения
+function idle(E,ti,dt){var st=E.idle,s1=Math.sin;
+idleG.t-=dt;if(idleG.t<=0){idleG.t=0.8+Math.random()*2.4;idleG.x=(Math.random()-0.5)*60;idleG.y=(Math.random()-0.5)*24;idleG.p=Math.random()<0.35?(Math.random()-0.5)*0.5:idleG.p;}
+if(st==='calm'){SV.pan.t+=idleG.p*0.6;lookT.x+=idleG.x;lookT.y+=idleG.y*0.6;}
+if(st==='bob'){SV.tilt.t+=0.07*s1(ti*9);SV.aL.t+=0.18*s1(ti*7);SV.aR.t+=0.18*s1(ti*7+1.4);lookT.y+=4*s1(ti*9);}
+if(st==='sway'){SV.pan.t+=0.28*s1(ti*1.6);SV.aL.t+=0.15*s1(ti*1.6);SV.aR.t-=0.15*s1(ti*1.6);lookT.x+=14*s1(ti*1.6);}
+if(st==='peek'){var pk=s1(ti*1.1)>0.55?1:0;SV.pan.t-=pk*0.45;lookT.x+=pk*40;lookT.y-=pk*16;}
+if(st==='ponder'){SV.pan.t+=0.2*s1(ti*0.8);lookT.x+=20*s1(ti*0.8+1);lookT.y-=8;}
+if(st==='droop'){SV.pan.t+=0.08*s1(ti*0.3);lookT.x+=10*s1(ti*0.4);}
+if(st==='huff'){var hb=Math.max(0,s1(ti*2.4));SV.aL.t+=0.35*hb*hb;SV.aR.t+=0.35*hb*hb;SV.pan.t+=0.06*s1(ti*13)*hb;}
+if(st==='tremble'){SV.aL.t+=0.06*s1(ti*31);SV.aR.t+=0.06*s1(ti*29);SV.pan.t+=0.03*s1(ti*23);lookT.x+=idleG.x*0.4;}
+if(st==='breath'){SV.tilt.t-=0.03*(0.5+0.5*s1(ti*1.5));}}
+function runAct(dt){var E=EMO[faceEmo()];
+SV.pan.t=E.pan;SV.tilt.t=E.tilt;SV.aL.t=E.arm;SV.aR.t=E.arm;lookT.x=E.F.lx;lookT.y=E.F.ly;SV.aL.rate=5;SV.aR.rate=5;SV.pan.rate=4;SV.tilt.rate=3;
+var sp=0,tr=0,ti=performance.now()/1000;
+if(act){actT+=dt;var s=actT,A=ACT[act],en;
 if(act==='look'){SV.pan.t=kf(s,[[0,E.pan],[0.3,0],[1.3,1.1],[2.2,1.1],[3.4,-1.1],[4.3,-1.1],[5.2,E.pan]]);SV.tilt.t=kf(s,[[0,E.tilt],[1.3,-0.12],[2.2,0.05],[3.4,-0.12],[4.3,0.08],[5.2,E.tilt]]);
 lookT.x=kf(s,[[0,0],[0.9,46],[2.0,30],[2.6,-46],[4.1,-30],[4.8,0]]);lookT.y=kf(s,[[0,0],[1.3,-12],[2.2,8],[3.4,-12],[4.3,8],[5.2,0]]);}
-if(act==='nod'){SV.tilt.t=kf(s,[[0,E.tilt],[0.3,0.12],[0.65,-0.08],[1.0,0.12],[1.4,-0.04],[2.0,E.tilt]]);lookT.y=kf(s,[[0,0],[0.3,10],[0.65,-6],[1.0,10],[1.4,0],[2,0]]);}
+if(act==='nod'){SV.tilt.t=kf(s,[[0,E.tilt],[0.3,0.15],[0.65,-0.1],[1.0,0.15],[1.4,-0.05],[2.0,E.tilt]]);lookT.y=kf(s,[[0,0],[0.3,10],[0.65,-6],[1.0,10],[1.4,0],[2,0]]);}
+if(act==='no'){en=env(s,0.3,0.4,A.dur);SV.pan.t=E.pan+en*0.45*Math.sin(s*Math.PI*2*1.4);SV.pan.rate=6;lookT.x=-en*30*Math.sin(s*Math.PI*2*1.4);}
 if(act==='wave'){var up=kf(s,[[0,0],[0.45,1],[3.0,1],[3.6,0]]);SV.aL.t=E.arm+up*(1.3+0.28*Math.sin((s-0.45)*9));SV.aL.rate=7;SV.tilt.t=E.tilt-0.08*up;SV.pan.t=E.pan+0.2*up;lookT.x=18*up;}
-if(act==='drive'){var sp=0,tr=0,V=110/1.6,R=Math.PI/1.8;
+if(act==='hug'){var h1=kf(s,[[0,0],[0.6,1],[3.4,1],[4.2,0]]);SV.aL.t=SV.aR.t=0.2+h1*(1.25+0.1*Math.sin(s*3));SV.tilt.t=-0.06*h1;
+sp=s<1.4?45*Math.sin(Math.PI*s/1.4)*Math.PI/2/1.4:(s>3.0&&s<4.2?-45*Math.sin(Math.PI*(s-3.0)/1.2)*Math.PI/2/1.2:0);}
+if(act==='dance'){en=env(s,0.6,0.6,A.dur);var hd=en*0.38*Math.sin(s*Math.PI*2*0.9),dd=en*12*Math.sin(s*Math.PI*0.9);tr=dt>0?(hd-AS.h)/dt:0;sp=dt>0?(dd-AS.d)/dt:0;AS.h=hd;AS.d=dd;
+SV.pan.t=en*0.4*Math.sin(s*Math.PI*2*0.9+1.2);SV.tilt.t=-0.04+en*0.1*Math.sin(s*Math.PI*2*1.8);SV.aL.t=0.3+en*0.9*(0.5+0.5*Math.sin(s*Math.PI*2*0.9));SV.aR.t=0.3+en*0.9*(0.5-0.5*Math.sin(s*Math.PI*2*0.9));
+SV.aL.rate=SV.aR.rate=7;lookT.x=-tr*16;}
+if(act==='scare'){sp=s<0.6?-50*Math.sin(Math.PI*s/0.6)*Math.PI/2/0.6:(s>2.4&&s<4.2?50*Math.sin(Math.PI*(s-2.4)/1.8)*Math.PI/2/1.8:0);
+var cv=kf(s,[[0,0],[0.25,1],[2.4,1],[3.4,0.25],[4.4,0]]);SV.aL.t=SV.aR.t=0.1+cv*1.35;SV.aL.rate=SV.aR.rate=9;SV.tilt.t=-0.1*cv+0.12*(1-cv)*(s>2.4?1:0);}
+if(act==='spin'){var Rr=Math.PI*2/2.6;tr=s<2.6?Rr*Math.sin(Math.PI*s/2.6)*Math.PI/2:0;SV.aL.t=SV.aR.t=0.5+0.5*Math.min(1,s/0.4)*(s<2.8?1:0);SV.pan.t=-tr*0.12;lookT.x=-tr*12;}
+if(act==='sleep'){SV.tilt.t=kf(s,[[0,0],[1.4,0.06],[3.0,0.16],[5.3,0.16],[5.5,-0.14],[6.6,-0.05],[7.5,E.tilt]]);
+SV.aL.t=SV.aR.t=kf(s,[[0,0],[5.3,-0.15],[5.45,0.9],[6.4,0.2],[7.5,E.arm]]);SV.aL.rate=SV.aR.rate=10;SV.tilt.rate=6;
+SV.pan.t=kf(s,[[0,0],[5.4,0],[5.6,0.3],[6.0,-0.3],[6.4,0],[7.5,E.pan]]);lookT.y=s<5.4?12:0;}
+if(act==='drive'){var V=110/1.6,R=Math.PI/1.8;
 if(s<1.6){sp=V*Math.sin(Math.PI*s/1.6)*Math.PI/2;}else if(s<3.4){tr=R*Math.sin(Math.PI*(s-1.6)/1.8)*Math.PI/2;}else if(s<5.0){sp=V*Math.sin(Math.PI*(s-3.4)/1.6)*Math.PI/2;}else if(s<6.8){tr=R*Math.sin(Math.PI*(s-5.0)/1.8)*Math.PI/2;}
-pose.x+=Math.sin(pose.h)*sp*dt;pose.z+=Math.cos(pose.h)*sp*dt;pose.h+=tr*dt;dl=sp*dt-tr*TRACK*dt;dr=sp*dt+tr*TRACK*dt;
-SV.pan.t=E.pan+tr*0.12;SV.aL.t=E.arm+0.12*Math.sin(s*7);SV.aR.t=E.arm-0.12*Math.sin(s*7);lookT.x=tr*14;
-if(s>=A.dur){pose.x=0;pose.z=0;pose.h=Math.round(pose.h/(Math.PI*2))*Math.PI*2;}}
-if(s>=A.dur){act=null;SV.aL.rate=5;setAct(null);}}
-else{var ti=performance.now()/1000,g=Math.sin(ti*0.37)*Math.sin(ti*0.23);if(emo!=='slp'){SV.pan.t+=g*0.18;lookT.x+=g*20+Math.sin(ti*0.61)*10;lookT.y+=Math.sin(ti*0.97)*5;}}
+SV.pan.t=E.pan+tr*0.12;SV.aL.t=E.arm+0.12*Math.sin(s*7);SV.aR.t=E.arm-0.12*Math.sin(s*7);lookT.x=tr*14;}
+if(s>=A.dur){act=null;pose.x=0;pose.z=0;pose.h=Math.round(pose.h/(Math.PI*2))*Math.PI*2;setAct(null);}}
+else idle(E,ti,dt);
+pose.x+=Math.sin(pose.h)*sp*dt;pose.z+=Math.cos(pose.h)*sp*dt;pose.h+=tr*dt;
+var dl=sp*dt-tr*TRACK*dt,dr=sp*dt+tr*TRACK*dt;
 root.position.set(pose.x,0,pose.z);root.rotation.y=pose.h;
 wheelA.l+=dl/WHEEL.r;wheelA.r+=dr/WHEEL.r;wheels.forEach(function(w){w.g.rotation.x=(w.sd>0?wheelA.l:wheelA.r);});
-look.x+=(lookT.x-look.x)*Math.min(1,dt*9);look.y+=(lookT.y-look.y)*Math.min(1,dt*9);}
+look.x+=(lookT.x-look.x)*Math.min(1,dt*12);look.y+=(lookT.y-look.y)*Math.min(1,dt*12);}
 function setAct(a){[].forEach.call(document.querySelectorAll('.act'),function(b){b.classList.toggle('on',b.getAttribute('data-a')===a);});
 var m=$('motion');m.innerHTML=a?'<i class="spark" data-sk="spark"></i><span></span>':'';if(a){m.lastChild.textContent=ACT[a].txt;if(window.skDraw)window.skDraw(m.firstChild,true);}}
-[].forEach.call(document.querySelectorAll('.act'),function(b){b.onclick=function(){var a=b.getAttribute('data-a');if(act===a){act=null;setAct(null);return;}
-if(act==='drive'){pose.x=0;pose.z=0;}act=a;actT=0;setAct(a);};});
-[].forEach.call(document.querySelectorAll('#moods button'),function(b){b.onclick=function(){emo=b.getAttribute('data-e');blinkAt=performance.now()-3900+10;
-[].forEach.call(document.querySelectorAll('#moods button'),function(x){x.classList.toggle('on',x===b);});};});
-
+[].forEach.call(document.querySelectorAll('.act'),function(b){b.onclick=function(){var a=b.getAttribute('data-a');if(act===a){act=null;pose.x=pose.z=0;setAct(null);return;}
+pose.x=0;pose.z=0;AS.h=0;AS.d=0;act=a;actT=0;setAct(a);};});
+[].forEach.call(document.querySelectorAll('#moods button'),function(b){b.onclick=function(){emo=b.getAttribute('data-e');
+[].forEach.call(document.querySelectorAll('#moods button'),function(x){x.classList.toggle('on',x===b);});var m=$('motion');if(!act){m.innerHTML='<i class="spark" data-sk="spark"></i><span></span>';m.lastChild.textContent=EMO[emo].txt;if(window.skDraw)window.skDraw(m.firstChild,true);}};});
 // ---------- Камера и управление
 var cam=new THREE.PerspectiveCamera(28,W/H,5,5000),az=0.6,el=0.18,dist=520,auto=true,ty=78;
 function place(){var cxx=root.position.x*0.6,czz=root.position.z*0.6;cam.position.set(cxx+Math.sin(az)*Math.cos(el)*dist,ty+Math.sin(el)*dist,czz+Math.cos(az)*Math.cos(el)*dist);cam.lookAt(cxx,ty,czz);}
-var cv=rend.domElement;cv.style.touchAction='none';var ptrs={},lp=0,down=null;
+var cv=rend.domElement;function touchMode(){cv.style.touchAction=$('vbox').classList.contains('max')?'none':'pan-y';}touchMode();   // на телефоне: палец вверх-вниз листает страницу, вбок — крутит роботаvar ptrs={},lp=0,down=null;
 cv.addEventListener('pointerdown',function(e){ptrs[e.pointerId]={x:e.clientX,y:e.clientY};auto=false;setV(null);lp=0;down={x:e.clientX,y:e.clientY,n:Object.keys(ptrs).length};try{cv.setPointerCapture(e.pointerId);}catch(x){}});
 cv.addEventListener('pointermove',function(e){var p=ptrs[e.pointerId];if(!p)return;var ids=Object.keys(ptrs);
 if(ids.length===1){az-=(e.clientX-p.x)*0.008;el=Math.max(-0.25,Math.min(1.45,el+(e.clientY-p.y)*0.006));p.x=e.clientX;p.y=e.clientY;}
@@ -930,7 +1078,7 @@ window.addEventListener('resize',resize);resize();dist=D0;
 function setV(v){[].forEach.call(document.querySelectorAll('#views button'),function(b){b.classList.toggle('on',b.getAttribute('data-v')===v);});}
 [].forEach.call(document.querySelectorAll('#views button'),function(b){b.onclick=function(){var v=b.getAttribute('data-v');setV(v);dist=D0;auto=(v==='auto');
 if(v==='auto'){az=0.6;el=0.18;}if(v==='front'){az=0;el=0.06;}if(v==='side'){az=Math.PI/2;el=0.06;}if(v==='back'){az=Math.PI;el=0.1;}};});
-$('vmax').onclick=function(){var vb=$('vbox'),on=!vb.classList.contains('max');vb.classList.toggle('max',on);document.body.classList.toggle('lock',on);setTimeout(function(){resize();if(window.skRedraw)window.skRedraw($('vmax'));},30);};
+$('vmax').onclick=function(){var vb=$('vbox'),on=!vb.classList.contains('max');vb.classList.toggle('max',on);document.body.classList.toggle('lock',on);touchMode();setTimeout(function(){resize();if(window.skRedraw)window.skRedraw($('vmax'));},30);};
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&$('vbox').classList.contains('max'))$('vmax').onclick();});
 // ---------- Снаружи / внутри
 var inner=false;function setM(m){inner=(m==='inner');var sh=[M.shell,M.bezel,M.base];sh.forEach(function(x){x.transparent=true;x.opacity=inner?0.1:1;x.depthWrite=!inner;x.clearcoat=inner?0:(x===M.bezel?0.5:0.35);x.needsUpdate=true;});
@@ -955,10 +1103,10 @@ window.__pickPart=function(p){setM('inner');selF({o:p.mesh,i:p.mesh.userData.inf
 var onScreen=true;if('IntersectionObserver' in window){new IntersectionObserver(function(en){onScreen=en[0].isIntersecting;}).observe(box);}
 var last=performance.now();
 function tick(t){requestAnimationFrame(tick);var dt=Math.min(0.05,(t-last)/1000);last=t;if(!onScreen||document.hidden)return;
-runAct(dt);servo(dt);drawFace(t);if(auto)az+=0.0026;if(selBox)selBox.update();place();rend.render(scene,cam);}
+runAct(dt);morph(dt);servo(dt);drawFace(t);if(auto)az+=0.0026;if(selBox)selBox.update();place();rend.render(scene,cam);}
 requestAnimationFrame(tick);
 // для проверки: прогнать анимацию на sec секунд вперёд без requestAnimationFrame
-function step(sec){var n=Math.round(sec*60),tt=performance.now();for(var i=0;i<n;i++){runAct(1/60);servo(1/60);}drawFace(tt);if(selBox)selBox.update();place();rend.render(scene,cam);}
+function step(sec){var n=Math.round(sec*60),tt=performance.now();for(var i=0;i<n;i++){runAct(1/60);morph(1/60);servo(1/60);}drawFace(tt);if(selBox)selBox.update();place();rend.render(scene,cam);}
 window.__Z={step:step,scene:scene,root:root,SV:SV,panG:panG,tiltG:tiltG,arms:arms,head:head,setM:setM};
 }catch(err){box.innerHTML='<div style="padding:16px;font-size:14px">3D не запустился в этом браузере. Попробуй Chrome.</div>';console.error(err);}
 })();
