@@ -320,7 +320,7 @@ body.lock .stage{z-index:60}   /* .stage изолирован (рисованн�
     <div class="sheet reveal" data-sk="box" data-w="2"><div class="tw"><table class="tbl"><thead><tr><th>Что</th><th>Где</th><th>Цена, грн</th></tr></thead><tbody id="price"></tbody></table></div></div>
     <div class="totals reveal" data-sk="box" data-w="2.6" data-fill="rgba(217,119,87,.30)" data-gap="11" id="ptotal"></div>
   </div>
-  <p class="hint reveal">Оценка по AliExpress, пересчитано по курсу ≈ 42 грн за доллар. Корпус печатаем сами.</p>
+  <p class="hint reveal">Оценка по AliExpress, пересчитано по курсу ≈ 45 грн за доллар (курс НБУ на 13 декабря 2026). Корпус печатаем сами.</p>
 </section>
 </main>
 
@@ -748,8 +748,8 @@ draw();
 // рукописный Caveat мог ещё не загрузиться — перерисовать, когда шрифт готов
 if(document.fonts){document.fonts.load('700 30px Caveat').then(function(){return document.fonts.ready;}).then(draw);}})();
 // цена
-// цены в гривнах (курс RATE грн за доллар): строка — до 5 грн, итог — сумма строк
-var RATE=42,pt=$('price'),sum=0,usd=0,uah=function(v){return Math.max(5,Math.round(v*RATE/5)*5);},f2=function(v){return v.toLocaleString('ru-RU');};
+// цены в гривнах (официальный курс НБУ на 13.12.2026: RATE грн за доллар): строка — до 5 грн, итог — сумма строк
+var RATE=45.2543,pt=$('price'),sum=0,usd=0,uah=function(v){return Math.max(5,Math.round(v*RATE/5)*5);},f2=function(v){return v.toLocaleString('ru-RU');};
 PRICE.forEach(function(r){var g=uah(r[2]);sum+=g;usd+=r[2];var tr=document.createElement('tr');tr.innerHTML='<td>'+r[0]+'</td><td>'+r[1]+'</td><td class="m">'+f2(g)+' грн</td>';pt.appendChild(tr);});
 var res=Math.round(sum*1.2/10)*10;
 $('ptotal').innerHTML='<span class="stamp" data-sk="box" data-ink="#b4552f" data-w="2.2">оценка</span><div class="t"><span>Робот целиком</span><b>'+f2(sum)+' грн</b><small>≈ $'+Math.round(usd)+'</small></div><div class="t"><span>С запасом 20%</span><b data-sk="circle" data-w="2.4" data-ink="#d97757">'+f2(res)+' грн</b><small>≈ $'+Math.round(usd*1.2)+' — столько и копить</small></div>';
