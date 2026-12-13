@@ -1076,8 +1076,8 @@ pose.x=0;pose.z=0;AS.h=0;AS.d=0;act=a;actT=0;setAct(a);faceMe();};});
 var azT=null;function faceMe(){if(auto)azT=Math.round((az-0.3)/(Math.PI*2))*Math.PI*2+0.3;}   // повернуть робота лицом к зрителю
 var cam=new THREE.PerspectiveCamera(28,W/H,5,5000),az=0.6,el=0.18,dist=520,auto=true,ty=78;
 function place(){var cxx=root.position.x*0.6,czz=root.position.z*0.6;cam.position.set(cxx+Math.sin(az)*Math.cos(el)*dist,ty+Math.sin(el)*dist,czz+Math.cos(az)*Math.cos(el)*dist);cam.lookAt(cxx,ty,czz);}
-var cv=rend.domElement;function touchMode(){cv.style.touchAction=$('vbox').classList.contains('max')?'none':'pan-y';}touchMode();   // на телефоне: палец вверх-вниз листает страницу, вбок — крутит роботаvar ptrs={},lp=0,down=null;
-cv.addEventListener('pointerdown',function(e){ptrs[e.pointerId]={x:e.clientX,y:e.clientY};auto=false;setV(null);lp=0;down={x:e.clientX,y:e.clientY,n:Object.keys(ptrs).length};try{cv.setPointerCapture(e.pointerId);}catch(x){}});
+var cv=rend.domElement;function touchMode(){cv.style.touchAction=$('vbox').classList.contains('max')?'none':'pan-y';}touchMode();/* на телефоне: палец вверх-вниз листает страницу, вбок — крутит робота */var ptrs={},lp=0,down=null;
+cv.addEventListener('pointerdown',function(e){ptrs[e.pointerId]={x:e.clientX,y:e.clientY};auto=false;azT=null;setV(null);lp=0;down={x:e.clientX,y:e.clientY,n:Object.keys(ptrs).length};try{cv.setPointerCapture(e.pointerId);}catch(x){}});
 cv.addEventListener('pointermove',function(e){var p=ptrs[e.pointerId];if(!p)return;var ids=Object.keys(ptrs);
 if(ids.length===1){az-=(e.clientX-p.x)*0.008;el=Math.max(-0.25,Math.min(1.45,el+(e.clientY-p.y)*0.006));p.x=e.clientX;p.y=e.clientY;}
 else{p.x=e.clientX;p.y=e.clientY;var a=ptrs[ids[0]],b=ptrs[ids[1]],d=Math.hypot(a.x-b.x,a.y-b.y);if(lp)dist=Math.max(200,Math.min(1400,dist*lp/d));lp=d;}});
@@ -1088,7 +1088,7 @@ cv.addEventListener('wheel',function(e){if(!(e.ctrlKey||e.metaKey))return;e.prev
 var D0=520;function resize(){W=box.clientWidth||W;H=box.clientHeight||H;rend.setSize(W,H);cam.aspect=W/H;cam.updateProjectionMatrix();var d=cam.aspect<1?640:(W<560?430:520);if(d!==D0){D0=d;dist=d;}}
 window.addEventListener('resize',resize);resize();dist=D0;
 function setV(v){[].forEach.call(document.querySelectorAll('#views button'),function(b){b.classList.toggle('on',b.getAttribute('data-v')===v);});}
-[].forEach.call(document.querySelectorAll('#views button'),function(b){b.onclick=function(){var v=b.getAttribute('data-v');setV(v);dist=D0;auto=(v==='auto');
+[].forEach.call(document.querySelectorAll('#views button'),function(b){b.onclick=function(){var v=b.getAttribute('data-v');setV(v);azT=null;dist=D0;auto=(v==='auto');
 if(v==='auto'){az=0.6;el=0.18;}if(v==='front'){az=0;el=0.06;}if(v==='side'){az=Math.PI/2;el=0.06;}if(v==='back'){az=Math.PI;el=0.1;}};});
 $('vmax').onclick=function(){var vb=$('vbox'),on=!vb.classList.contains('max');vb.classList.toggle('max',on);document.body.classList.toggle('lock',on);touchMode();setTimeout(function(){resize();if(window.skRedraw)window.skRedraw($('vmax'));},30);};
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&$('vbox').classList.contains('max'))$('vmax').onclick();});
@@ -1119,7 +1119,7 @@ runAct(dt);morph(dt);servo(dt);drawFace(t);if(azT!==null){az+=(azT-az)*Math.min(
 requestAnimationFrame(tick);
 // для проверки: прогнать анимацию на sec секунд вперёд без requestAnimationFrame
 function step(sec){var n=Math.round(sec*60),tt=performance.now();for(var i=0;i<n;i++){runAct(1/60);morph(1/60);servo(1/60);}drawFace(tt);if(selBox)selBox.update();place();rend.render(scene,cam);}
-window.__Z={step:step,scene:scene,root:root,SV:SV,panG:panG,tiltG:tiltG,arms:arms,head:head,setM:setM};
+window.__Z={cam:cam,step:step,scene:scene,root:root,SV:SV,panG:panG,tiltG:tiltG,arms:arms,head:head,setM:setM};
 }catch(err){box.innerHTML='<div style="padding:16px;font-size:14px">3D не запустился в этом браузере. Попробуй Chrome.</div>';console.error(err);}
 })();
 </script>
