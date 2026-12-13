@@ -166,9 +166,14 @@ body.lock .stage{z-index:60}   /* .stage изолирован (рисованн�
   .dock{grid-template-columns:1fr}.dock .lbl{text-align:left}
   .ov-br{display:none}
 }
+@media (max-width:720px){
+  /* меню второй строкой целиком: «Жук» сверху, пункты — под ним */
+  .nav{flex-wrap:wrap;row-gap:0}
+  .nav nav{flex:1 0 100%;overflow:visible;flex-wrap:wrap;justify-content:space-between;column-gap:10px;row-gap:0}
+}
 @media (max-width:560px){
   .notes{grid-template-columns:1fr}
-  .nav nav{font-size:21px;gap:12px}
+  .nav nav{font-size:clamp(16px,5.2vw,20px);column-gap:8px}
   .nav .brand{font-size:27px;gap:6px}
   .nav{padding:8px 12px}
   #view{height:62vh;min-height:360px}
@@ -177,7 +182,6 @@ body.lock .stage{z-index:60}   /* .stage изолирован (рисованн�
   .ov-bl{left:6px;right:6px;bottom:auto;top:64px}
   #vmax span{display:none}
   .dims{font-size:20px;padding-right:56px}
-  .nav nav{justify-content:flex-start}
   .stage{padding:8px}
   /* телефон: кнопки — лентой, листается пальцем вбок; крупные, под палец */
   .dock{gap:6px;margin-top:12px}
@@ -190,7 +194,7 @@ body.lock .stage{z-index:60}   /* .stage изолирован (рисованн�
   .dock .row.scroll .btn{font-size:20px;padding:5px 11px;min-height:40px}
   .viewbox.max .dock .row.scroll{flex-wrap:nowrap;overflow-x:auto;margin:0 -6px;padding:4px 6px 8px}
   /* модель прилипает к верху экрана, пока листаешь кнопки под ней — лицо всегда видно */
-  .vwrap{position:sticky;top:54px;z-index:4;background:var(--paper);border-bottom:1.5px dashed rgba(31,30,28,.25)}
+  .vwrap{position:sticky;top:var(--navh,54px);z-index:4;background:var(--paper);border-bottom:1.5px dashed rgba(31,30,28,.25)}
   #view{height:42vh;min-height:270px}
   .viewbox.max .vwrap{position:relative;top:0;border:0}
   .dock .row.scroll .btn{flex:0 0 auto;scroll-snap-align:start;min-height:42px}
@@ -275,7 +279,7 @@ body.lock .stage{z-index:60}   /* .stage изолирован (рисованн�
     <li class="note tape reveal" style="--r:1.5deg"><p class="n" data-sk="circle" data-w="2">02</p><h3>Голова — кивок.</h3><p>Второе MG90S в вилке шайбы наклоняет голову на ±9°. Шея короткая, поэтому кивок небольшой — зато до туловища всегда остаётся зазор.</p></li>
     <li class="note tape reveal" style="--r:-1deg"><p class="n" data-sk="circle" data-w="2">03</p><h3>Ручки.</h3><p>Такие же лопатки, как были ушки: 16 × 44 мм, тёмные с оранжевой полосой. Каждую качает своё SG90 в плече — вперёд-назад до 90°.</p></li>
     <li class="note tape reveal" style="--r:2deg"><p class="n" data-sk="circle" data-w="2">04</p><h3>Четыре колёсика.</h3><p>Белые колёса Ø22, у каждого свой мотор N20. Левые и правые — парами: робот едет и разворачивается на месте.</p></li>
-    <li class="note tape reveal" style="--r:-1.5deg"><p class="n" data-sk="circle" data-w="2">05</p><h3>Лицо.</h3><p>Глаза и рот рисует экран 2,8″ за чёрным стеклом во всё лицо: экран 3,5″, глаза крупные: моргает, смотрит по сторонам, шесть настроений.</p></li>
+    <li class="note tape reveal" style="--r:-1.5deg"><p class="n" data-sk="circle" data-w="2">05</p><h3>Лицо.</h3><p>Глаза и рот рисует экран 3,5″ за чёрным стеклом во всё лицо. Глаза крупные: моргает, смотрит по сторонам, 12 настроений.</p></li>
   </ol>
 </section>
 
@@ -288,7 +292,7 @@ body.lock .stage{z-index:60}   /* .stage изолирован (рисованн�
       <p class="lede reveal" style="margin-bottom:20px">Чтобы Жук упал, стол под ним надо наклонить хотя бы на столько. Посчитано по массе каждой детали, в худшем случае: голова наклонена, обе ручки подняты.</p>
       <div class="angles reveal"><div class="ang"><b data-sk="circle" data-w="2.4" id="aFw">—</b><span>вперёд</span></div><div class="ang"><b data-sk="circle" data-w="2.4" id="aBk">—</b><span>назад</span></div><div class="ang"><b data-sk="circle" data-w="2.4" data-ink="#d97757" id="aSd">—</b><span>вбок</span></div></div>
       <ul class="why">
-        <li class="reveal"><i class="box" data-sk="tick"></i><div><b>Низкий, на широкой подставке</b><p id="wBody"></p></div></li>
+        <li class="reveal"><i class="box" data-sk="tick"></i><div><b>Низкий, на нижнем блоке с колёсиками</b><p id="wBody"></p></div></li>
         <li class="reveal"><i class="box" data-sk="tick"></i><div><b>Колёса широко</b><p id="wWheel"></p></div></li>
         <li class="reveal"><i class="box" data-sk="tick"></i><div><b>Тяжёлое — вниз</b><p id="wLow"></p></div></li>
       </ul>
@@ -335,8 +339,8 @@ body.lock .stage{z-index:60}   /* .stage изолирован (рисованн�
 var HEAD={W:112,D:96,H:80,R:12,B:8,T:2.4,y0:76};     // голова первой версии: 112 × 96 × 80, углы R12 — лицо во всю переднюю панель; низ на y 76, шея 8 мм
 var BODY={W:84,D:78,H:46,R:18,B:6,T:2.4,y0:22};      // туловище заметно меньше головы: 84 × 78 × 46, y 22…68
 var NECK={r:17,tiltY:82,panMax:Math.PI/2,tiltMin:-0.16,tiltMax:0.16}; // поворотный круг Ø34 в щели 8 мм, ось наклона y 82 (в голове)
-var BASE={x:46,z:44,y0:4.4,y1:22,T:1.6};             // тёмный нижний блок-подставка с моторами: 92 × 88, шире туловища
-var WHEEL={r:11,w:9,x:51.5,z:36};                    // 4 белых колеса Ø22 × 9 по углам подставки: колея 103, база 72
+var BASE={x:46,z:44,y0:4.4,y1:22,T:1.6};             // нижний блок с колёсиками и моторами: 92 × 88, шире туловища
+var WHEEL={r:11,w:9,x:51.5,z:36};                    // 4 белых колеса Ø22 × 9 по углам нижнего блока: колея 103, база 72
 var ARM={L:44,W:16,Y:50,off:4.5,max:1.6};            // ручки как ушки: 16 × 44, плечо y 50, вперёд до 92°
 var ZU={x0:-(BASE.x-BASE.T),x1:BASE.x-BASE.T,y0:BASE.y0+BASE.T,y1:BASE.y1,z0:-(BASE.z-BASE.T),z1:BASE.z-BASE.T};
 var PARTS=[
@@ -673,7 +677,8 @@ window.skDrawn=drawn;window.skDraw=drawSk;
 // кнопка-переключатель: включённая — закрашена маркером
 var mo=new MutationObserver(function(ms){ms.forEach(function(m){var el=m.target;var want=el.classList.contains('on')?'solid':'box';if(el.dataset.sk!==want){el.dataset.sk=want;if(drawn.has(el))drawSk(el,false);}});});
 $$('.dock .btn').forEach(function(b){mo.observe(b,{attributes:true,attributeFilter:['class']});});
-var rz=0;addEventListener('resize',function(){clearTimeout(rz);rz=setTimeout(redrawAll,150);});
+function navH(){var n=document.querySelector('.nav');if(n)document.documentElement.style.setProperty('--navh',n.offsetHeight+'px');}navH();addEventListener('load',navH);if(document.fonts)document.fonts.ready.then(navH);
+var rz=0;addEventListener('resize',function(){navH();clearTimeout(rz);rz=setTimeout(redrawAll,150);});
 function start(){
   var wio=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;
     $$(':scope > .write',e.target).forEach(function(el){el.classList.add('in');if(el.dataset.sk&&!drawn.has(el))setTimeout(function(){drawSk(el,true);},350);});wio.unobserve(e.target);});},{threshold:.1});
@@ -702,13 +707,13 @@ tr.innerHTML='<td><span class="sw" style="background:#'+('00000'+p.col.toString(
 tr.onclick=function(){if(window.__pickPart)window.__pickPart(p);};tb.appendChild(tr);});
 // устойчивость
 $('aFw').textContent=Math.floor(st.fw)+'°';$('aBk').textContent=Math.floor(st.bk)+'°';$('aSd').textContent=Math.floor(st.sd)+'°';
-$('wBody').textContent='Голова первой версии '+HEAD.W+' × '+HEAD.D+' × '+HEAD.H+' мм сидит прямо на туловище '+BODY.W+' × '+BODY.D+' × '+BODY.H+', а сам стоит на тёмной подставке шире себя. Весь робот всего '+(HEAD.y0+HEAD.H)+' мм в высоту.';
+$('wBody').textContent='Голова первой версии '+HEAD.W+' × '+HEAD.D+' × '+HEAD.H+' мм сидит прямо на туловище '+BODY.W+' × '+BODY.D+' × '+BODY.H+', а сам стоит на нижнем блоке с колёсиками — он шире туловища. Весь робот всего '+(HEAD.y0+HEAD.H)+' мм в высоту.';
 $('wWheel').textContent='Колея '+(2*WHEEL.x)+' мм, между осями '+(2*WHEEL.z)+' мм — колёса стоят по углам и чуть выступают из-под корпуса, шире туловища.';
 $('wLow').textContent='Батарея на дне туловища, моторы и стальной грузик 75 г в нижнем блоке. Весь робот ≈ '+Math.round(st.m/10)*10+' г, центр тяжести на высоте '+Math.round(st.cg.y)+' мм из '+(HEAD.y0+HEAD.H)+'.';
 // схема: робот на наклонённом столе
 (function(){var cv=$('tiltcv'),cx=cv.getContext('2d'),W=cv.width,H=cv.height,a=st.fw*Math.PI/180;
 var s=1.6,ox=W*0.5,oy=H*0.84;
-cx.lineCap='round';cx.lineJoin='round';
+function draw(){cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,W,H);cx.lineCap='round';cx.lineJoin='round';
 function J(v){return v+(Math.random()-0.5)*1.6;}
 function line(x1,y1,x2,y2,c,w){cx.strokeStyle=c;cx.lineWidth=w;cx.beginPath();var n=8;cx.moveTo(J(x1),J(y1));for(var i=1;i<=n;i++){var t=i/n;cx.lineTo(J(x1+(x2-x1)*t),J(y1+(y2-y1)*t));}cx.stroke();}
 // стол под углом
@@ -738,7 +743,10 @@ cx.strokeStyle='#b4552f';cx.lineWidth=2.2;cx.beginPath();cx.arc(ox,oy,150,-a,0);
 line(ox-W*0.66,oy,ox+W*0.4,oy,'rgba(31,30,28,.4)',1.2);
 cx.fillStyle='#b4552f';cx.font='700 30px Caveat, cursive';cx.fillText(Math.floor(st.fw)+'°',ox+158,oy-12);
 cx.fillStyle='#1f1e1c';cx.font='600 25px Caveat, cursive';cx.fillText('центр тяжести',gx+12,gy-8);
-cx.fillText('дальше — упадёт вперёд',10,30);})();
+cx.fillText('дальше — упадёт вперёд',10,30);}
+draw();
+// рукописный Caveat мог ещё не загрузиться — перерисовать, когда шрифт готов
+if(document.fonts){document.fonts.load('700 30px Caveat').then(function(){return document.fonts.ready;}).then(draw);}})();
 // цена
 // цены в гривнах (курс RATE грн за доллар): строка — до 5 грн, итог — сумма строк
 var RATE=42,pt=$('price'),sum=0,usd=0,uah=function(v){return Math.max(5,Math.round(v*RATE/5)*5);},f2=function(v){return v.toLocaleString('ru-RU');};
@@ -803,7 +811,7 @@ var ring=new THREE.Mesh(new THREE.RingGeometry(NECK.r+0.8,NECK.r+5,64),M.bezel);
 // ---- Нижний блок с моторами и 4 колёсика
 var base=new THREE.Mesh((function(){var g=new THREE.ExtrudeGeometry(rr(BASE.x*2-4,BASE.z*2-4,14),{depth:BASE.y1-BASE.y0-4,bevelEnabled:true,bevelThickness:2,bevelSize:2,bevelSegments:8,curveSegments:20});
 g.rotateX(-Math.PI/2);g.translate(0,BASE.y0+2,0);return g;})(),M.base);base.castShadow=true;base.receiveShadow=true;
-root.add(lab(base,'Нижний блок','Тёмная подставка шире туловища: 4 мотора N20 по углам, драйвер, стальной грузик 75 г и датчики края стола. Снизу 2 окошка TCRT5000.'));DIM.push(base);
+root.add(lab(base,'Нижний блок с колёсиками','Шире туловища, на 4 колёсиках: 4 мотора N20 по углам, драйвер, стальной грузик 75 г и датчики края стола. Снизу 2 окошка TCRT5000.'));DIM.push(base);
 [-5.1,5.1].forEach(function(x){var w=new THREE.Mesh(new THREE.ShapeGeometry(rr(7,4,1)),M.dark);w.rotation.x=Math.PI/2;w.position.set(x,BASE.y0-0.05,40);root.add(lab(w,'Окошко датчика края','TCRT5000 смотрит в пол: стол кончился — моторы стоп.'));});
 var wheels=[];
 function lathe(r0,r1,w,rnd){var p=[],h=w/2,k;p.push(new THREE.Vector2(r0,-h));
